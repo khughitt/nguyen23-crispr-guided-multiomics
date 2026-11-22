@@ -49,10 +49,10 @@ for (i in 1:ncol(ko_contrasts)) {
   cond1 <- as.character(ko_contrasts[1, i])
   cond2 <- as.character(ko_contrasts[2, i])
 
-  print(sprintf("Computing shrunken LFC for %s vs. %s...", cond1, cond2))
+  print(sprintf("Computing shrunken LFC for %s vs. %s...", cond2, cond1))
 
-  # pos foldchange: lhs > rhs
-  res <- lfcShrink(dds, contrast = c("knockout", cond1, cond2), type = "ashr") %>%
+  # pos foldchange: cond2 > cond1, matching the "knockout_<cond2>_vs_<cond1>" output name below
+  res <- lfcShrink(dds, contrast = c("knockout", cond2, cond1), type = "ashr") %>%
     as.data.frame() %>%
     rownames_to_column("ensgene")
 
