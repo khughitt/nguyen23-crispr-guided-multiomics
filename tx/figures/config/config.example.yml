@@ -18,16 +18,13 @@ volcano_max_abs_log2fc: 10
 # phosphoproteomics results
 highlight_genes: ["KIF1A", "CDCP1", "KRT8", "PPP1R13L", "CIC", "XRCC1", "FASN", "HDAC7", "PPP1R14A", "SIPA1L3"]
 
-# MSigDB Reactome gene sets (gene symbols) and the matching MSigDB metadata (.json), used to map each
-# gene set to its Reactome stable id
-reactome_gmt: "/data/raw/msigdb/2023.1/c2.cp.reactome.v2023.1.Hs.symbols.gmt"
-reactome_json: "/data/raw/msigdb/2023.1/c2.cp.reactome.v2023.1.Hs.json"
-
-# Reactome pathway names, used for readable pathway labels
-# source: https://reactome.org/download/current/ReactomePathways.txt (Reactome release 98)
-reactome_names: "/data/ref/reactome/2026-11-22/ReactomePathways.txt"
+# Reactome pathway gene sets (gene symbols), as distributed by Reactome
+# source: https://reactome.org/download/current/ReactomePathways.gmt.zip (Reactome release 98)
+reactome_gmt: "/data/ref/reactome/2026-11-22/ReactomePathways.gmt"
 
 # pathway over-representation settings
+# pathways with adjusted P below this are shown, up to enrichment_num_terms per direction
+enrichment_max_padj: 0.05
 enrichment_num_terms: 10
 enrichment_min_size: 10
 enrichment_max_size: 500

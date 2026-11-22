@@ -14,11 +14,18 @@ WT (vector control) cells grown in the same condition:
   are DE. Fold changes beyond the x-axis limit are drawn at the limit as triangles.
 - **C**: Reactome pathway over-representation (`clusterProfiler::enricher`, hypergeometric test,
   Benjamini-Hochberg adjusted) among the up- and down-regulated genes separately, using all tested
-  genes as the background. Bars show -log10 adjusted P (down-regulated to the left); numbers give
-  the count of DE genes in each pathway; dashed lines mark adjusted P = 0.05.
+  genes as the background and the Reactome-distributed gene sets (`ReactomePathways.gmt`). Up to
+  `enrichment_num_terms` pathways with adjusted P < `enrichment_max_padj` are shown per direction.
+  Bars show -log10 adjusted P (down-regulated to the left); numbers give the count of DE genes in
+  each pathway; dashed lines mark the adjusted P cut-off.
 
 DE genes are those with DESeq2 adjusted P < `max_padj` and |log2 fold change| >= `min_abs_log2fc`
 (defaults: 0.01 and 1).
+
+Gene symbols are re-annotated from the Ensembl gene ids with `org.Hs.eg.db`, since the symbols in
+the DESeq2 tables predate current HGNC names (e.g. TMEM173 is now STING1) and would otherwise not
+match current gene sets. Genes without a current NCBI gene record (mostly lncRNAs and pseudogenes)
+keep their DESeq2-table symbol.
 
 The inputs are the outputs of the `tx/downstream` pipeline: the raw count matrix
 (`expr/raw/`) and the `condition_<KO>_<nutrient>_vs_v_<nutrient>` DESeq2 results (`deseq2/`).
@@ -35,4 +42,4 @@ For each comparison, the output directory receives a figure (`<ko>_<nutrient>.pd
 and a workbook (`<ko>_<nutrient>.xlsx`) listing the DE genes and the full Reactome results.
 
 Required R packages: tidyverse, DESeq2, limma, ggrepel, patchwork (>= 1.2), clusterProfiler,
-openxlsx, jsonlite, yaml.
+org.Hs.eg.db, AnnotationDbi, openxlsx, yaml.
