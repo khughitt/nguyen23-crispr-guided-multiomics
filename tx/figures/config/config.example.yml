@@ -1,0 +1,33 @@
+# tx/downstream pipeline output directory (contains "expr/raw/" and "deseq2/")
+rnaseq_dir: "/data/proj/mtorc3/rna-seq"
+
+# directory to save figures and tables to
+output_dir: "/data/proj/mtorc3/figures/ko-vs-wt"
+
+# differential expression thresholds (DESeq2 adjusted p-value & shrunken log2 fold change)
+max_padj: 0.01
+min_abs_log2fc: 1
+
+# number of most significant up- and down-regulated genes to label on each volcano plot
+volcano_num_labels: 10
+
+# volcano plot x-axis limit; fold changes beyond it are drawn at the limit as triangles
+volcano_max_abs_log2fc: 10
+
+# genes to always label on the volcano plots (larger font); genes found in common with the
+# phosphoproteomics results
+highlight_genes: ["KIF1A", "CDCP1", "KRT8", "PPP1R13L", "CIC", "XRCC1", "FASN", "HDAC7", "PPP1R14A", "SIPA1L3"]
+
+# MSigDB Reactome gene sets (gene symbols) and the matching MSigDB metadata (.json), used to map each
+# gene set to its Reactome stable id
+reactome_gmt: "/data/raw/msigdb/2023.1/c2.cp.reactome.v2023.1.Hs.symbols.gmt"
+reactome_json: "/data/raw/msigdb/2023.1/c2.cp.reactome.v2023.1.Hs.json"
+
+# Reactome pathway names, used for readable pathway labels
+# source: https://reactome.org/download/current/ReactomePathways.txt (Reactome release 98)
+reactome_names: "/data/ref/reactome/2026-11-22/ReactomePathways.txt"
+
+# pathway over-representation settings
+enrichment_num_terms: 10
+enrichment_min_size: 10
+enrichment_max_size: 500

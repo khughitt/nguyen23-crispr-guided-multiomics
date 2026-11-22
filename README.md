@@ -13,6 +13,7 @@ The code has been organized into several task-specific directories:
 3. Phosphoproteomics functional enrichment analysis (`phospho/`)
 4. PubMed mTOR/Hippo gene co-occurrence analysis (`pubmed/`)
 5. Summary report (`summary/`)
+6. Knockout vs. WT transcriptome summary figures (`tx/figures`)
 
 The RNA-Seq analyses were performed using [Snakemake](https://snakemake.readthedocs.io/en/stable/)
 pipelines.
