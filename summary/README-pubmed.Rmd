@@ -303,7 +303,7 @@ phospho_nutri <- phospho_nutri %>%
 
 dim(phospho_nutri)
 ```
-hippo
+
 ```{r load_phospho_starved_data}
 # load phospho starved proteome discoverer results
 phospho_starved_infile <- file.path(cfg$data_dirs$phospho, "phospho-peptides-starved.tsv")
@@ -684,7 +684,7 @@ phospho_nutri_meak7 %>%
 ```{r rictor_starved_volcano_plot, message = FALSE, warning = FALSE}
 plot_volcano(deseq_starved[["meak7"]],
              pubmed_gene_stats,
-             sprintf("ΔMEAK7 Transcriptome Differential Expression (starved, plt_suffix)", plt_suffix),
+             sprintf("ΔMEAK7 Transcriptome Differential Expression (starved, %s)", plt_suffix),
              TX_XLIMS, TX_YLIMS, colormap = cmap)
 ```
 
@@ -807,17 +807,17 @@ phospho_starved_meak7_sig <- phospho_starved_meak7 %>%
   pull(symbol)
 
 txt <- c(
-  sprintf("- Hippo-associated genes in Phospho Nutrient-fed RPTOR: %d / %d\n",
+  sprintf("- %s-associated genes in Phospho Nutrient-fed RPTOR: %d / %d\n", plt_suffix,
           sum(pubmed_gene_stats$symbol %in% phospho_nutri_rap_sig), length(phospho_nutri_rap_sig)),
-  sprintf("- Hippo-associated genes in Phospho Nutrient-fed RICTOR: %d / %d\n",
+  sprintf("- %s-associated genes in Phospho Nutrient-fed RICTOR: %d / %d\n", plt_suffix,
           sum(pubmed_gene_stats$symbol %in% phospho_nutri_ric_sig), length(phospho_nutri_ric_sig)),
-  sprintf("- Hippo-associated genes in Phospho Nutrient-fed MEAK7: %d / %d\n",
+  sprintf("- %s-associated genes in Phospho Nutrient-fed MEAK7: %d / %d\n", plt_suffix,
           sum(pubmed_gene_stats$symbol %in% phospho_nutri_meak7_sig), length(phospho_nutri_meak7_sig)),
-  sprintf("- Hippo-associated genes in Phospho Starved RPTOR: %d / %d\n",
+  sprintf("- %s-associated genes in Phospho Starved RPTOR: %d / %d\n", plt_suffix,
           sum(pubmed_gene_stats$symbol %in% phospho_starved_rap_sig), length(phospho_starved_rap_sig)),
-  sprintf("- Hippo-associated genes in Phospho Starved RICTOR: %d / %d\n",
+  sprintf("- %s-associated genes in Phospho Starved RICTOR: %d / %d\n", plt_suffix,
           sum(pubmed_gene_stats$symbol %in% phospho_starved_ric_sig), length(phospho_starved_ric_sig)),
-  sprintf("- Hippo-associated genes in Phospho Starved MEAK7: %d / %d\n",
+  sprintf("- %s-associated genes in Phospho Starved MEAK7: %d / %d\n", plt_suffix,
           sum(pubmed_gene_stats$symbol %in% phospho_starved_meak7_sig), length(phospho_starved_meak7_sig))
 )
 
@@ -856,22 +856,22 @@ tx_starved_meak7_sig <- deseq_starved[["meak7"]] %>%
   pull(symbol)
 
 txt <- c(
-  sprintf("- Hippo-associated genes in Tx Nutrient-fed RPTOR: %d / %d\n",
+  sprintf("- %s-associated genes in Tx Nutrient-fed RPTOR: %d / %d\n", plt_suffix,
           sum(pubmed_gene_stats$symbol %in% tx_nutri_rap_sig),
           length(tx_nutri_rap_sig)),
-  sprintf("- Hippo-associated genes in Tx Nutrient-fed RICTOR: %d / %d\n",
+  sprintf("- %s-associated genes in Tx Nutrient-fed RICTOR: %d / %d\n", plt_suffix,
           sum(pubmed_gene_stats$symbol %in% tx_nutri_ric_sig),
           length(tx_nutri_ric_sig)),
-  sprintf("- Hippo-associated genes in Tx Nutrient-fed MEAK7: %d / %d\n",
+  sprintf("- %s-associated genes in Tx Nutrient-fed MEAK7: %d / %d\n", plt_suffix,
           sum(pubmed_gene_stats$symbol %in% tx_nutri_meak7_sig),
           length(tx_nutri_meak7_sig)),
-  sprintf("- Hippo-associated genes in Tx Starved RPTOR: %d / %d\n",
+  sprintf("- %s-associated genes in Tx Starved RPTOR: %d / %d\n", plt_suffix,
           sum(pubmed_gene_stats$symbol %in% tx_starved_rap_sig),
           length(tx_starved_rap_sig)),
-  sprintf("- Hippo-associated genes in Tx Starved RICTOR: %d / %d\n",
+  sprintf("- %s-associated genes in Tx Starved RICTOR: %d / %d\n", plt_suffix,
           sum(pubmed_gene_stats$symbol %in% tx_starved_ric_sig),
           length(tx_starved_ric_sig)),
-  sprintf("- Hippo-associated genes in Tx Starved MEAK7: %d / %d\n",
+  sprintf("- %s-associated genes in Tx Starved MEAK7: %d / %d\n", plt_suffix,
           sum(pubmed_gene_stats$symbol %in% tx_starved_meak7_sig),
           length(tx_starved_meak7_sig))
 )
