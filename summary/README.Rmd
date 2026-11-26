@@ -65,6 +65,21 @@ PHOSPHO_YLIMS <- list(0, 14)
 
 ```{r helper_func}
 #
+# top_sig_symbols
+#
+# Gene symbols of the (at most) n most significant genes (padj < 0.01) in a result table; genes
+# without a symbol are excluded, since NA symbols would otherwise all "match" each other
+#
+top_sig_symbols <- function(dat, n) {
+  dat %>%
+    filter(padj < 0.01 & !is.na(symbol)) %>%
+    arrange(padj) %>%
+    head(n) %>%
+    pull(symbol) %>%
+    unique()
+}
+
+#
 # plot_volcano
 #
 # Helper function to generate a static or interactive volcano plot
@@ -82,6 +97,11 @@ plot_volcano <- function(dat, mtorc1_genes, mtorc2_genes, mtorc3_genes, target, 
 
   # drop genes with missing values
   dat <- dat[!is.na(dat$log2ratio) & !is.na(dat$log10pval), ]
+
+  # draw points beyond the axis limits at the limits (as triangles) rather than dropping them
+  dat$clipped <- dat$log2ratio < xlims[[1]] | dat$log2ratio > xlims[[2]] | dat$log10pval > ylims[[2]]
+  dat$log2ratio <- pmin(pmax(dat$log2ratio, xlims[[1]]), xlims[[2]])
+  dat$log10pval <- pmin(dat$log10pval, ylims[[2]])
 
   # assign specific colors to highlight genes significantly modulated in each of the mTOR complex
   # knockouts
@@ -151,7 +171,9 @@ plot_volcano <- function(dat, mtorc1_genes, mtorc2_genes, mtorc3_genes, target, 
       filter(symbol == "KIF1A") %>%
       as.data.frame()
 
-    #[dat$symbol == "KIF1A", ]
+    if (nrow(kif1a) != 1) {
+      stop(sprintf("expected one KIF1A entry in \"%s\", found %d", plot_title, nrow(kif1a)))
+    }
 
     kif1a_annot <- list(
       x = kif1a$log2ratio,
@@ -172,6 +194,8 @@ plot_volcano <- function(dat, mtorc1_genes, mtorc2_genes, mtorc3_genes, target, 
             colors = pal,
             type = "scatter",
             mode = "markers",
+            symbol = ~factor(clipped, levels = c(FALSE, TRUE)),
+            symbols = c("circle", "triangle-up"),
             marker = list(size = 5),
             text = hover_text) %>%
       layout(xaxis = list(range = xlims), yaxis = list(range = ylims)) %>%
@@ -182,9 +206,10 @@ plot_volcano <- function(dat, mtorc1_genes, mtorc2_genes, mtorc3_genes, target, 
 
   } else {
     # static plot (ggplot2)
-    ggplot(data = dat, aes(x = log2ratio, y = log10pval, color = group)) +
+    ggplot(data = dat, aes(x = log2ratio, y = log10pval, color = group, shape = clipped)) +
       geom_point() +
       scale_colour_manual(name = "Significance", values = pal) +
+      scale_shape_manual(values = c(`FALSE` = 16, `TRUE` = 17), guide = "none") +
       ggtitle(plot_title) +
       geom_vline(xintercept = c(-1, 1), color = "#FF4444") +
       xlim(unlist(xlims)) +
@@ -297,8 +322,9 @@ phospho_nutri <- read_tsv(phospho_nutri_infile, show_col_types = FALSE) %>%
          meak7_padj = `Abundance Ratio Adj. P-Value: (M7_del_SR) / (V_del_4R)`,
          meak7_pval = `Abundance Ratio P-Value: (M7_del_SR) / (V_del_4R)`)
 
-# add gene symbols
-phospho_nutri$symbol <- mapping$symbol[match(phospho_nutri$uniprot, mapping$uniprotkb_ac)]
+# add gene symbols; the mapping only lists canonical accessions, so isoform accessions
+# (e.g. "P09496-2") are mapped via their canonical entry ("P09496")
+phospho_nutri$symbol <- mapping$symbol[match(sub("-[0-9]+$", "", phospho_nutri$uniprot), mapping$uniprotkb_ac)]
 
 phospho_nutri <- phospho_nutri %>%
   select(uniprot, symbol, everything())
@@ -343,8 +369,9 @@ phospho_starved <- phospho_starved %>%
          meak7_log2ratio = log2(meak7_ratio)) %>%
   select(-rap_ratio, -ric_ratio, -meak7_ratio)
 
-# add gene symbols
-phospho_starved$symbol <- mapping$symbol[match(phospho_starved$uniprot, mapping$uniprotkb_ac)]
+# add gene symbols; the mapping only lists canonical accessions, so isoform accessions
+# (e.g. "P09496-2") are mapped via their canonical entry ("P09496")
+phospho_starved$symbol <- mapping$symbol[match(sub("-[0-9]+$", "", phospho_starved$uniprot), mapping$uniprotkb_ac)]
 
 phospho_starved <- phospho_starved %>%
   select(uniprot, symbol, everything())
@@ -446,22 +473,13 @@ deseq_nutri[["rap"]] %>%
   head(cfg$table_max_rows)
 ```
 
-```{r raptor_nutri_tx_volcano_plot, message = FALSE, warning = FALSE}
+```{r rptor_nutri_tx_volcano_plot, message = FALSE, warning = FALSE}
 # significant genes for each complex knockout
-mtorc1_tx_nutri_genes <- deseq_nutri[["rap"]] %>%
-  arrange(padj) %>%
-  head(cfg$volcano_num_sig) %>%
-  pull(symbol)
+mtorc1_tx_nutri_genes <- top_sig_symbols(deseq_nutri[["rap"]], cfg$volcano_num_sig)
 
-mtorc2_tx_nutri_genes <- deseq_nutri[["ric"]] %>%
-  arrange(padj) %>%
-  head(cfg$volcano_num_sig) %>%
-  pull(symbol)
+mtorc2_tx_nutri_genes <- top_sig_symbols(deseq_nutri[["ric"]], cfg$volcano_num_sig)
 
-mtorc3_tx_nutri_genes <- deseq_nutri[["meak7"]] %>%
-  arrange(padj) %>%
-  head(cfg$volcano_num_sig) %>%
-  pull(symbol)
+mtorc3_tx_nutri_genes <- top_sig_symbols(deseq_nutri[["meak7"]], cfg$volcano_num_sig)
 
 plot_volcano(deseq_nutri[["rap"]],
              mtorc1_tx_nutri_genes, mtorc2_tx_nutri_genes, mtorc3_tx_nutri_genes,
@@ -486,22 +504,13 @@ How many proteins are associated with multiple phosphorylation sites?
 table(duplicated(phospho_nutri_rap_full$symbol))
 ```
 
-```{r raptor_nutri_volcano_plot, message = FALSE, warning = FALSE}
+```{r rptor_nutri_phospho_volcano_plot, message = FALSE, warning = FALSE}
 # significant genes for each complex knockout
-mtorc1_phospho_nutri_genes <- phospho_nutri_rap %>%
-  arrange(padj) %>%
-  head(cfg$volcano_num_sig) %>%
-  pull(symbol)
+mtorc1_phospho_nutri_genes <- top_sig_symbols(phospho_nutri_rap, cfg$volcano_num_sig)
 
-mtorc2_phospho_nutri_genes <- phospho_nutri_ric %>%
-  arrange(padj) %>%
-  head(cfg$volcano_num_sig) %>%
-  pull(symbol)
+mtorc2_phospho_nutri_genes <- top_sig_symbols(phospho_nutri_ric, cfg$volcano_num_sig)
 
-mtorc3_phospho_nutri_genes <- phospho_nutri_meak7 %>%
-  arrange(padj) %>%
-  head(cfg$volcano_num_sig) %>%
-  pull(symbol)
+mtorc3_phospho_nutri_genes <- top_sig_symbols(phospho_nutri_meak7, cfg$volcano_num_sig)
 
 plot_volcano(phospho_nutri_rap,
              mtorc1_phospho_nutri_genes, mtorc2_phospho_nutri_genes, mtorc3_phospho_nutri_genes,
@@ -516,7 +525,7 @@ plot_volcano(phospho_nutri_rap,
 Are there genes which were found to be differentially expressed in the ΔRPTOR transcriptome data,
 which also appear to encode proteins that are differentially phosphorylated?
 
-```{r tx_vs_phospho}
+```{r tx_vs_phospho_rptor_nutri}
 phospho_nutri_rap$tx_pval <- deseq_nutri[["rap"]]$pvalue[match(phospho_nutri_rap$symbol, deseq_nutri[["rap"]]$symbol)]
 phospho_nutri_rap$tx_padj <- deseq_nutri[["rap"]]$padj[match(phospho_nutri_rap$symbol, deseq_nutri[["rap"]]$symbol)]
 
@@ -552,22 +561,13 @@ deseq_starved[["rap"]] %>%
   head(cfg$table_max_rows)
 ```
 
-```{r raptor_starved_volcano_plot, message = FALSE, warning = FALSE}
+```{r rptor_starved_tx_volcano_plot, message = FALSE, warning = FALSE}
 # significant genes for each complex knockout
-mtorc1_tx_starved_genes <- deseq_starved[["rap"]] %>%
-  arrange(padj) %>%
-  head(cfg$volcano_num_sig) %>%
-  pull(symbol)
+mtorc1_tx_starved_genes <- top_sig_symbols(deseq_starved[["rap"]], cfg$volcano_num_sig)
 
-mtorc2_tx_starved_genes <- deseq_starved[["ric"]] %>%
-  arrange(padj) %>%
-  head(cfg$volcano_num_sig) %>%
-  pull(symbol)
+mtorc2_tx_starved_genes <- top_sig_symbols(deseq_starved[["ric"]], cfg$volcano_num_sig)
 
-mtorc3_tx_starved_genes <- deseq_starved[["meak7"]] %>%
-  arrange(padj) %>%
-  head(cfg$volcano_num_sig) %>%
-  pull(symbol)
+mtorc3_tx_starved_genes <- top_sig_symbols(deseq_starved[["meak7"]], cfg$volcano_num_sig)
 
 plot_volcano(deseq_starved[["rap"]],
              mtorc1_tx_starved_genes, mtorc2_tx_starved_genes, mtorc3_tx_starved_genes,
@@ -592,25 +592,16 @@ How many proteins are associated with multiple phosphorylation sites?
 table(duplicated(phospho_starved_rap_full$symbol))
 ```
 
-```{r raptor_starved_volcano_plot, message = FALSE, warning = FALSE}
+```{r rptor_starved_phospho_volcano_plot, message = FALSE, warning = FALSE}
 # significant genes for each complex knockout
-mtorc1_phospho_nutri_genes <- phospho_nutri_rap %>%
-  arrange(padj) %>%
-  head(cfg$volcano_num_sig) %>%
-  pull(symbol)
+mtorc1_phospho_starved_genes <- top_sig_symbols(phospho_starved_rap, cfg$volcano_num_sig)
 
-mtorc2_phospho_nutri_genes <- phospho_nutri_ric %>%
-  arrange(padj) %>%
-  head(cfg$volcano_num_sig) %>%
-  pull(symbol)
+mtorc2_phospho_starved_genes <- top_sig_symbols(phospho_starved_ric, cfg$volcano_num_sig)
 
-mtorc3_phospho_nutri_genes <- phospho_nutri_meak7 %>%
-  arrange(padj) %>%
-  head(cfg$volcano_num_sig) %>%
-  pull(symbol)
+mtorc3_phospho_starved_genes <- top_sig_symbols(phospho_starved_meak7, cfg$volcano_num_sig)
 
 plot_volcano(phospho_starved_rap,
-             mtorc1_phospho_nutri_genes, mtorc2_phospho_nutri_genes, mtorc3_phospho_nutri_genes,
+             mtorc1_phospho_starved_genes, mtorc2_phospho_starved_genes, mtorc3_phospho_starved_genes,
              "rap",
              "ΔRPTOR Phosphoproteome Differential Abundance (starved)",
              PHOSPHO_XLIMS, PHOSPHO_YLIMS,
@@ -622,7 +613,7 @@ plot_volcano(phospho_starved_rap,
 Are there genes which were found to be differentially expressed in the ΔRPTOR transcriptome data,
 which also appear to encode proteins that are differentially phosphorylated?
 
-```{r tx_vs_phospho}
+```{r tx_vs_phospho_rptor_starved}
 phospho_starved_rap$tx_pval <- deseq_starved[["rap"]]$pvalue[match(phospho_starved_rap$symbol, deseq_starved[["rap"]]$symbol)]
 phospho_starved_rap$tx_padj <- deseq_starved[["rap"]]$padj[match(phospho_starved_rap$symbol, deseq_starved[["rap"]]$symbol)]
 
@@ -658,7 +649,7 @@ deseq_nutri[["ric"]] %>%
   head(cfg$table_max_rows)
 ```
 
-```{r ric_nutri_volcano_plot, message = FALSE, warning = FALSE}
+```{r rictor_nutri_tx_volcano_plot, message = FALSE, warning = FALSE}
 plot_volcano(deseq_nutri[["ric"]],
              mtorc1_tx_nutri_genes, mtorc2_tx_nutri_genes, mtorc3_tx_nutri_genes,
              "ric",
@@ -682,7 +673,7 @@ How many proteins are associated with multiple phosphorylation sites?
 table(duplicated(phospho_nutri_ric_full$symbol))
 ```
 
-```{r ric_nutri_volcano_plot, message = FALSE, warning = FALSE}
+```{r rictor_nutri_phospho_volcano_plot, message = FALSE, warning = FALSE}
 plot_volcano(phospho_nutri_ric,
              mtorc1_phospho_nutri_genes, mtorc2_phospho_nutri_genes, mtorc3_phospho_nutri_genes,
              "ric",
@@ -696,7 +687,7 @@ plot_volcano(phospho_nutri_ric,
 Are there genes which were found to be differentially expressed in the ΔRICTOR transcriptome data,
 which also appear to encode proteins that are differentially phosphorylated?
 
-```{r tx_vs_phospho}
+```{r tx_vs_phospho_rictor_nutri}
 phospho_nutri_ric$tx_pval <- deseq_nutri[["ric"]]$pvalue[match(phospho_nutri_ric$symbol, deseq_nutri[["ric"]]$symbol)]
 phospho_nutri_ric$tx_padj <- deseq_nutri[["ric"]]$padj[match(phospho_nutri_ric$symbol, deseq_nutri[["ric"]]$symbol)]
 
@@ -732,7 +723,7 @@ deseq_starved[["ric"]] %>%
   head(cfg$table_max_rows)
 ```
 
-```{r rictor_starved_volcano_plot, message = FALSE, warning = FALSE}
+```{r rictor_starved_tx_volcano_plot, message = FALSE, warning = FALSE}
 plot_volcano(deseq_starved[["ric"]],
              mtorc1_tx_starved_genes, mtorc2_tx_starved_genes, mtorc3_tx_starved_genes,
              "ric",
@@ -756,22 +747,13 @@ How many proteins are associated with multiple phosphorylation sites?
 table(duplicated(phospho_starved_ric_full$symbol))
 ```
 
-```{r rictor_starved_volcano_plot, message = FALSE, warning = FALSE}
+```{r rictor_starved_phospho_volcano_plot, message = FALSE, warning = FALSE}
 # significant genes for each complex knockout
-mtorc1_phospho_starved_genes <- phospho_starved_rap %>%
-  arrange(padj) %>%
-  head(cfg$volcano_num_sig) %>%
-  pull(symbol)
+mtorc1_phospho_starved_genes <- top_sig_symbols(phospho_starved_rap, cfg$volcano_num_sig)
 
-mtorc2_phospho_starved_genes <- phospho_starved_ric %>%
-  arrange(padj) %>%
-  head(cfg$volcano_num_sig) %>%
-  pull(symbol)
+mtorc2_phospho_starved_genes <- top_sig_symbols(phospho_starved_ric, cfg$volcano_num_sig)
 
-mtorc3_phospho_starved_genes <- phospho_starved_meak7 %>%
-  arrange(padj) %>%
-  head(cfg$volcano_num_sig) %>%
-  pull(symbol)
+mtorc3_phospho_starved_genes <- top_sig_symbols(phospho_starved_meak7, cfg$volcano_num_sig)
 
 plot_volcano(phospho_starved_ric,
              mtorc1_phospho_starved_genes, mtorc2_phospho_starved_genes, mtorc3_phospho_starved_genes,
@@ -786,7 +768,7 @@ plot_volcano(phospho_starved_ric,
 Are there genes which were found to be differentially expressed in the ΔRICTOR transcriptome data,
 which also appear to encode proteins that are differentially phosphorylated?
 
-```{r tx_vs_phospho}
+```{r tx_vs_phospho_rictor_starved}
 phospho_starved_ric$tx_pval <- deseq_starved[["ric"]]$pvalue[match(phospho_starved_ric$symbol, deseq_starved[["ric"]]$symbol)]
 phospho_starved_ric$tx_padj <- deseq_starved[["ric"]]$padj[match(phospho_starved_ric$symbol, deseq_starved[["ric"]]$symbol)]
 
@@ -822,7 +804,7 @@ deseq_nutri[["meak7"]] %>%
   head(cfg$table_max_rows)
 ```
 
-```{r meak7_nutri_volcano_plot, message = FALSE, warning = FALSE}
+```{r meak7_nutri_tx_volcano_plot, message = FALSE, warning = FALSE}
 plot_volcano(deseq_nutri[["meak7"]],
              mtorc1_tx_nutri_genes, mtorc2_tx_nutri_genes, mtorc3_tx_nutri_genes,
              "meak7",
@@ -846,7 +828,7 @@ How many proteins are associated with multiple phosphorylation sites?
 table(duplicated(phospho_nutri_meak7_full$symbol))
 ```
 
-```{r meak7_nutri_volcano_plot, message = FALSE, warning = FALSE}
+```{r meak7_nutri_phospho_volcano_plot, message = FALSE, warning = FALSE}
 plot_volcano(phospho_nutri_meak7,
              mtorc1_phospho_nutri_genes, mtorc2_phospho_nutri_genes, mtorc3_phospho_nutri_genes,
              "meak7",
@@ -860,7 +842,7 @@ plot_volcano(phospho_nutri_meak7,
 Are there genes which were found to be differentially expressed in the ΔMEAK7 transcriptome data,
 which also appear to encode proteins that are differentially phosphorylated?
 
-```{r tx_vs_phospho}
+```{r tx_vs_phospho_meak7_nutri}
 phospho_nutri_meak7$tx_pval <- deseq_nutri[["meak7"]]$pvalue[match(phospho_nutri_meak7$symbol, deseq_nutri[["meak7"]]$symbol)]
 phospho_nutri_meak7$tx_padj <- deseq_nutri[["meak7"]]$padj[match(phospho_nutri_meak7$symbol, deseq_nutri[["meak7"]]$symbol)]
 
@@ -896,7 +878,7 @@ deseq_starved[["meak7"]] %>%
   head(cfg$table_max_rows)
 ```
 
-```{r rictor_starved_volcano_plot, message = FALSE, warning = FALSE}
+```{r meak7_starved_tx_volcano_plot, message = FALSE, warning = FALSE}
 plot_volcano(deseq_starved[["meak7"]],
              mtorc1_tx_starved_genes, mtorc2_tx_starved_genes, mtorc3_tx_starved_genes,
              "meak7",
@@ -920,7 +902,7 @@ How many proteins are associated with multiple phosphorylation sites?
 table(duplicated(phospho_starved_meak7_full$symbol))
 ```
 
-```{r meak7_starved_volcano_plot, message = FALSE, warning = FALSE}
+```{r meak7_starved_phospho_volcano_plot, message = FALSE, warning = FALSE}
 plot_volcano(phospho_starved_meak7,
              mtorc1_phospho_starved_genes, mtorc2_phospho_starved_genes, mtorc3_phospho_starved_genes,
              "meak7",
@@ -934,7 +916,7 @@ plot_volcano(phospho_starved_meak7,
 Are there genes which were found to be differentially expressed in the ΔMEAK7 transcriptome data,
 which also appear to encode proteins that are differentially phosphorylated?
 
-```{r tx_vs_phospho}
+```{r tx_vs_phospho_meak7_starved}
 phospho_starved_meak7$tx_pval <- deseq_starved[["meak7"]]$pvalue[match(phospho_starved_meak7$symbol, deseq_starved[["meak7"]]$symbol)]
 phospho_starved_meak7$tx_padj <- deseq_starved[["meak7"]]$padj[match(phospho_starved_meak7$symbol, deseq_starved[["meak7"]]$symbol)]
 
@@ -1105,66 +1087,79 @@ tx_nutri_m7_down <- deseq_nutri$meak7 %>%
   pull(ensgene)
 
 # phospho results; here, a less stringent p-value cutoff is used to account for the lower
-# statistical power of the data compared with the transcriptomics datasets
+# statistical power of the data compared with the transcriptomics datasets; a gene with several
+# significant phosphosites is counted once
 phospho_starved_rap_up <- phospho_starved %>%
   filter(rap_padj < 0.05 & rap_log2ratio > 0) %>%
   drop_na(symbol) %>%
-  pull(symbol)
+  pull(symbol) %>%
+  unique()
 
 phospho_starved_ric_up <- phospho_starved %>%
   filter(ric_padj < 0.05 & ric_log2ratio > 0) %>%
   drop_na(symbol) %>%
-  pull(symbol)
+  pull(symbol) %>%
+  unique()
 
 phospho_starved_meak7_up <- phospho_starved %>%
   filter(meak7_padj < 0.05 & meak7_log2ratio > 0) %>%
   drop_na(symbol) %>%
-  pull(symbol)
+  pull(symbol) %>%
+  unique()
 
 phospho_starved_rap_down <- phospho_starved %>%
   filter(rap_padj < 0.05 & rap_log2ratio < 0) %>%
   drop_na(symbol) %>%
-  pull(symbol)
+  pull(symbol) %>%
+  unique()
 
 phospho_starved_ric_down <- phospho_starved %>%
   filter(ric_padj < 0.05 & ric_log2ratio < 0) %>%
   drop_na(symbol) %>%
-  pull(symbol)
+  pull(symbol) %>%
+  unique()
 
 phospho_starved_meak7_down <- phospho_starved %>%
   filter(meak7_padj < 0.05 & meak7_log2ratio < 0) %>%
   drop_na(symbol) %>%
-  pull(symbol)
+  pull(symbol) %>%
+  unique()
 
 phospho_nutri_rap_up <- phospho_nutri %>%
   filter(rap_padj < 0.05 & rap_log2ratio > 0) %>%
   drop_na(symbol) %>%
-  pull(symbol)
+  pull(symbol) %>%
+  unique()
 
 phospho_nutri_ric_up <- phospho_nutri %>%
   filter(ric_padj < 0.05 & ric_log2ratio > 0) %>%
   drop_na(symbol) %>%
-  pull(symbol)
+  pull(symbol) %>%
+  unique()
 
 phospho_nutri_meak7_up <- phospho_nutri %>%
   filter(meak7_padj < 0.05 & meak7_log2ratio > 0) %>%
   drop_na(symbol) %>%
-  pull(symbol)
+  pull(symbol) %>%
+  unique()
 
 phospho_nutri_rap_down <- phospho_nutri %>%
   filter(rap_padj < 0.05 & rap_log2ratio < 0) %>%
   drop_na(symbol) %>%
-  pull(symbol)
+  pull(symbol) %>%
+  unique()
 
 phospho_nutri_ric_down <- phospho_nutri %>%
   filter(ric_padj < 0.05 & ric_log2ratio < 0) %>%
   drop_na(symbol) %>%
-  pull(symbol)
+  pull(symbol) %>%
+  unique()
 
 phospho_nutri_meak7_down <- phospho_nutri %>%
   filter(meak7_padj < 0.05 & meak7_log2ratio < 0) %>%
   drop_na(symbol) %>%
-  pull(symbol)
+  pull(symbol) %>%
+  unique()
 ```
 
 ```{r tx_starved_down_venn, fig.height = 6}
@@ -1278,9 +1273,9 @@ df3 <- phospho_nutri_meak7 %>%
   select(symbol, log2ratio, pval, padj) %>%
   arrange(padj)
 
-write_tsv(df1, "~/rap_unique_phospho.tsv")
-write_tsv(df2, "~/ric_unique_phospho.tsv")
-write_tsv(df3, "~/meak7_unique_phospho.tsv")
+write_tsv(df1, file.path(cfg$output_dir, "rap_unique_phospho.tsv"))
+write_tsv(df2, file.path(cfg$output_dir, "ric_unique_phospho.tsv"))
+write_tsv(df3, file.path(cfg$output_dir, "meak7_unique_phospho.tsv"))
 ```
 
 ```{r bev_tx_nutri_unique_sig}
@@ -1307,9 +1302,9 @@ df3 <- deseq_nutri[["meak7"]] %>%
   select(symbol, log2FoldChange, pvalue, padj) %>%
   arrange(padj)
 
-write_tsv(df1, "~/rap_unique_tx.tsv")
-write_tsv(df2, "~/ric_unique_tx.tsv")
-write_tsv(df3, "~/meak7_unique_tx.tsv")
+write_tsv(df1, file.path(cfg$output_dir, "rap_unique_tx.tsv"))
+write_tsv(df2, file.path(cfg$output_dir, "ric_unique_tx.tsv"))
+write_tsv(df3, file.path(cfg$output_dir, "meak7_unique_tx.tsv"))
 ```
 
 # Session Info

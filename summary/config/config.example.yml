@@ -15,5 +15,6 @@ uniprot_mapping: "/data/ref/uniprot/2022_10/HUMAN_9606_idmapping.dat.gz"
 # Maximum number of rows to show for table previews?
 table_max_rows: 100
 
-# When showing volcano plots, how many significant genes should be highlighted from each complex?
+# When showing volcano plots, how many of the most significant (padj < 0.01) genes from each
+# complex should be used to highlight genes shared between complexes?
 volcano_num_sig: 50
