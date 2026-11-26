@@ -131,18 +131,23 @@ load_phospho_data <- function(path) {
   mask <- !grepl(";", dat$master_protein_accessions)
   dat <- dat[mask, ]
 
+  # the UniprotKB mapping file only lists canonical accessions, so isoform accessions
+  # (e.g. "P09496-2") are mapped via their canonical entry ("P09496")
+  canonical_accessions <- sub("-[0-9]+$", "", dat$master_protein_accessions)
+
   # exclude entries with ids not found in the UniprotKB mapping file
-  mask <- dat$master_protein_accessions %in% uniprot$uniprotkb
+  mask <- canonical_accessions %in% uniprot$uniprotkb
   dat <- dat[mask, ]
+  canonical_accessions <- canonical_accessions[mask]
 
   # add gene symbol column
-  dat$symbol <- uniprot$id[match(dat$master_protein_accessions, uniprot$uniprotkb)]
+  dat$symbol <- uniprot$id[match(canonical_accessions, uniprot$uniprotkb)]
 
   # drop fields that are no longer needed and move symbols to front
   dat <- dat %>%
     select(symbol, rap_vs_control_log2ratio, ric_vs_control_log2ratio, m7_vs_control_log2ratio)
 
-  # drop entries with missing p-values
+  # drop entries with missing abundance ratios
   dat <- dat[complete.cases(dat), ]
 
   # for genes associated with multiple sites, use the log2ratio with the largest magnitude
