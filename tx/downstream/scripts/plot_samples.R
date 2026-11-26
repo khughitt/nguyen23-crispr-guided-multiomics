@@ -25,23 +25,28 @@ gene_expr <- gene_expr[mask, ]
 # load count table & sample metadata
 sample_mdata <- read_tsv(snakemake@input[[2]], col_types = 'fff')
 
-lib_sizes <- apply(gene_expr, 2, sum)
+# library sizes are only meaningful for raw counts; the batch-adjusted data are per-gene model
+# residuals (see create_batch_adjusted_counts.R)
+if ("library_sizes" %in% names(snakemake@output)) {
+  lib_sizes <- apply(gene_expr, 2, sum)
 
-dat <- cbind(sample_mdata, total_reads = lib_sizes)
+  dat <- cbind(sample_mdata, total_reads = lib_sizes)
 
-ggplot(dat, aes(x = knockout, y = total_reads, fill = knockout, label = batch, group = batch)) +
-  geom_col(position = position_dodge(0.9)) +
-  facet_wrap(~nutrient) +
-  geom_text(position = position_dodge(width = 0.8), vjust = -0.5, show.legend = FALSE) +
-  scale_fill_manual(values = color_pal) +
-  theme_bw() +
-  ggtitle("Library sizes")
+  ggplot(dat, aes(x = knockout, y = total_reads, fill = knockout, label = batch, group = batch)) +
+    geom_col(position = position_dodge(0.9)) +
+    facet_wrap(~nutrient) +
+    geom_text(position = position_dodge(width = 0.8), vjust = -0.5, show.legend = FALSE) +
+    scale_fill_manual(values = color_pal) +
+    theme_bw() +
+    ggtitle("Library sizes")
 
-ggsave(snakemake@output[[1]], width=1080, height=1080, units='px', dpi=192)
+  ggsave(snakemake@output[["library_sizes"]], width=1080, height=1080, units='px', dpi=192)
+}
 
-# remove genes with zero variance
-num_reads <- apply(gene_expr, 1, sum)
-gene_expr <- gene_expr[num_reads > 0, ]
+# remove genes with zero variance (required for scaled PCA); a sum-based filter would be wrong for
+# the batch-adjusted data, whose values are residuals that can be negative
+gene_vars <- apply(gene_expr, 1, var)
+gene_expr <- gene_expr[gene_vars > 0, ]
 
 pca <- prcomp(t(gene_expr), scale = TRUE)
 
@@ -67,7 +72,7 @@ ggplot(pca_dat, aes(x = PC1, y = PC2, color = knockout, shape = nutrient, label 
   xlab(sprintf("PC1 (%.2f%% variance)", var_explained[1])) +
   ylab(sprintf("PC2 (%.2f%% variance)", var_explained[2]))
 
-ggsave(snakemake@output[[2]], width=1080, height=1080, units='px', dpi=192)
+ggsave(snakemake@output[["pca"]], width=1080, height=1080, units='px', dpi=192)
 
 # UMAP
 umap_dat <- umap(t(gene_expr), n_neighbors = 15, n_components = 2,
@@ -90,7 +95,7 @@ ggplot(umap_dat, aes(x = UMAP1, y = UMAP2, color = knockout, shape = nutrient, l
   xlab("UMAP1") +
   ylab("UMAP2")
 
-ggsave(snakemake@output[[3]], width=1080, height=1080, units='px', dpi=192)
+ggsave(snakemake@output[["umap"]], width=1080, height=1080, units='px', dpi=192)
 
 # Heatmap (pearson)
 pearson_mat <- cor(gene_expr)
@@ -98,7 +103,7 @@ pearson_mat <- cor(gene_expr)
 aheatmap(pearson_mat,
          annRow = sample_mdata[, 1:2], annCol = sample_mdata[, 3],
          color = viridis(100), main = "Sample Correlation Heatmap (Pearson)",
-         filename=snakemake@output[[4]])
+         filename=snakemake@output[["pearson"]])
 
 # Heatmap (spearman)
 spearman_mat <- cor(gene_expr, method='spearman')
@@ -106,4 +111,4 @@ spearman_mat <- cor(gene_expr, method='spearman')
 aheatmap(spearman_mat,
          annRow = sample_mdata[, 1:2], annCol = sample_mdata[, 3],
          color = viridis(100), main = "Sample Correlation Heatmap (Spearman)",
-         filename=snakemake@output[[5]])
+         filename=snakemake@output[["spearman"]])

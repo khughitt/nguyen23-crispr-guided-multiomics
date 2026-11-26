@@ -21,6 +21,11 @@ sample_mdata <- read_tsv(snakemake@input[[2]], col_types = 'fff')
 batch <- sample_mdata$batch
 batch_design <- model.matrix(~batch)
 
+# keep expressed genes only: the residuals of unexpressed genes are noise, and would otherwise
+# dominate the downstream sample PCA/UMAP/correlation figures
+keep <- edgeR::filterByExpr(raw_counts, design = batch_design)
+raw_counts <- raw_counts[keep, ]
+
 batch_voom <- voom(raw_counts, batch_design, normalize.method = 'none', plot = FALSE)
 
 # create a linear model for batch and get residuals

@@ -66,11 +66,10 @@ rule batch_adj_count_figures:
         os.path.join(config['output_dir'], "expr/batch-adjusted/data.tsv"),
         os.path.join(config['output_dir'], "expr/batch-adjusted/column-metadata.tsv")
     output:
-        os.path.join(config['output_dir'], "fig/batch-adjusted/batch-adjusted-counts-library-sizes.png"),
-        os.path.join(config['output_dir'], "fig/batch-adjusted/batch-adjusted-counts-sample-pca.png"),
-        os.path.join(config['output_dir'], "fig/batch-adjusted/batch-adjusted-counts-sample-umap.png"),
-        os.path.join(config['output_dir'], "fig/batch-adjusted/batch-adjusted-counts-sample-heatmap-pearson.png"),
-        os.path.join(config['output_dir'], "fig/batch-adjusted/batch-adjusted-counts-sample-heatmap-spearman.png")
+        pca=os.path.join(config['output_dir'], "fig/batch-adjusted/batch-adjusted-counts-sample-pca.png"),
+        umap=os.path.join(config['output_dir'], "fig/batch-adjusted/batch-adjusted-counts-sample-umap.png"),
+        pearson=os.path.join(config['output_dir'], "fig/batch-adjusted/batch-adjusted-counts-sample-heatmap-pearson.png"),
+        spearman=os.path.join(config['output_dir'], "fig/batch-adjusted/batch-adjusted-counts-sample-heatmap-spearman.png")
     script:
         "scripts/plot_samples.R"
 
@@ -79,11 +78,11 @@ rule raw_count_figures:
         os.path.join(config['output_dir'], "expr/raw/data.tsv"),
         os.path.join(config['output_dir'], "expr/raw/column-metadata.tsv")
     output:
-        os.path.join(config['output_dir'], "fig/raw/raw-counts-library-sizes.png"),
-        os.path.join(config['output_dir'], "fig/raw/raw-counts-sample-pca.png"),
-        os.path.join(config['output_dir'], "fig/raw/raw-counts-sample-umap.png"),
-        os.path.join(config['output_dir'], "fig/raw/raw-counts-sample-heatmap-pearson.png"),
-        os.path.join(config['output_dir'], "fig/raw/raw-counts-sample-heatmap-spearman.png")
+        library_sizes=os.path.join(config['output_dir'], "fig/raw/raw-counts-library-sizes.png"),
+        pca=os.path.join(config['output_dir'], "fig/raw/raw-counts-sample-pca.png"),
+        umap=os.path.join(config['output_dir'], "fig/raw/raw-counts-sample-umap.png"),
+        pearson=os.path.join(config['output_dir'], "fig/raw/raw-counts-sample-heatmap-pearson.png"),
+        spearman=os.path.join(config['output_dir'], "fig/raw/raw-counts-sample-heatmap-spearman.png")
     script:
         "scripts/plot_samples.R"
 
@@ -125,19 +124,25 @@ rule combine_counts:
         sample_metadata = pd.DataFrame.from_dict(mdata_rows)
         sample_metadata.to_csv(output[1], sep="\t", index=False)
 
+# count fragments (read pairs): subread >= 2.0.2 (env/env.yml pins 2.0.3) counts reads unless
+# --countReadPairs is given; the original 2023 counts were made with 2.0.1, where "-p" alone
+# counted fragments
 rule count_reads:
     input:
         os.path.join(config['hisat2_dir'], "{knockout}_{nutrient}_{batch}_all_trimmed_sorted.bam")
     output:
         os.path.join(config['output_dir'], "subread/{knockout}_{nutrient}_{batch}_all_trimmed.txt")
+    threads: 4
     shell:
         """
         featureCounts \
             -p \
+            --countReadPairs \
             -T {threads} \
             -t exon \
             -g gene_id \
             -a {config[ref_gtf]} \
+            -A {config[chrom_aliases]} \
             -o {output} \
             {input}
         """

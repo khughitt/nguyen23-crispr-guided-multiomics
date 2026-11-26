@@ -1,0 +1,22 @@
+# Directory containing mapped reads
+hisat2_dir: "/data/proj/mtorc3/rna-seq/hisat2"
+
+# Base output directory to save results to
+output_dir: "/data/proj/mtorc3/rna-seq"
+
+# Reference genome annotations
+ref_gtf: "/data/ref/ensembl/GRCh38/105/Homo_sapiens.GRCh38.105.gtf"
+
+# Functional enrichment analysis settings
+functional_enrichment:
+  gmt: "/data/raw/msigdb/2023.1/h.all.v2023.1.Hs.symbols.gmt"
+  nperm: 10000
+  min_padj: 0.05
+  random_seed: 101
+
+
+
+# featureCounts chromosome alias file (annotation name,read name): maps the Ensembl GTF contig names
+# ("1", "MT", "KI270728.1") to the UCSC-style names of the HISAT2 index ("chr1", "chrM",
+# "chr16_KI270728v1_random"); without it, reads on chrM and unplaced contigs go uncounted
+chrom_aliases: "config/chrom-aliases.csv"
