@@ -65,17 +65,18 @@ PHOSPHO_YLIMS <- list(0, 14)
 
 ```{r helper_func}
 #
-# top_sig_symbols
+# top_sig_ids
 #
-# Gene symbols of the (at most) n most significant genes (padj < 0.01) in a result table; genes
-# without a symbol are excluded, since NA symbols would otherwise all "match" each other
+# Row identifiers (Ensembl ids for the transcriptome, gene symbols for the per-gene phospho
+# tables) of the (at most) n most significant rows (padj < 0.01) in a result table; rows
+# without an identifier are excluded, since NA ids would otherwise all "match" each other
 #
-top_sig_symbols <- function(dat, n) {
+top_sig_ids <- function(dat, n, id_col) {
   dat %>%
-    filter(padj < 0.01 & !is.na(symbol)) %>%
+    filter(padj < 0.01 & !is.na(.data[[id_col]])) %>%
     arrange(padj) %>%
     head(n) %>%
-    pull(symbol) %>%
+    pull(all_of(id_col)) %>%
     unique()
 }
 
@@ -127,21 +128,29 @@ plot_volcano <- function(dat, mtorc1_genes, mtorc2_genes, mtorc3_genes, target, 
   dat$group <- "Not significant"
   dat$group[dat$padj < 0.01] <- complex_name
 
+  # shared groups are assigned by each plotted row's own identifier (Ensembl id for the
+  # transcriptome, where several ids can share a symbol), and only to rows that are
+  # significant in the plotted contrast
+  row_id <- dat[[ifelse(data_type == "tx", "ensgene", "symbol")]]
+  sig <- dat$padj < 0.01
+
   if (target == "rap") {
-    dat$group[dat$symbol %in% shared_12] <- "mTORC1/2"
-    dat$group[dat$symbol %in% shared_13] <- "mTORC1/3"
+    dat$group[sig & row_id %in% shared_12] <- "mTORC1/2"
+    dat$group[sig & row_id %in% shared_13] <- "mTORC1/3"
     pal <- pal[-3]
   } else if (target == "ric") {
-    dat$group[dat$symbol %in% shared_12] <- "mTORC1/2"
-    dat$group[dat$symbol %in% shared_23] <- "mTORC2/3"
+    dat$group[sig & row_id %in% shared_12] <- "mTORC1/2"
+    dat$group[sig & row_id %in% shared_23] <- "mTORC2/3"
     pal <- pal[-2]
   } else if (target == "meak7") {
-    dat$group[dat$symbol %in% shared_13] <- "mTORC1/3"
-    dat$group[dat$symbol %in% shared_23] <- "mTORC2/3"
+    dat$group[sig & row_id %in% shared_13] <- "mTORC1/3"
+    dat$group[sig & row_id %in% shared_23] <- "mTORC2/3"
     pal <- pal[-1]
   }
 
-  dat$group[dat$symbol %in% shared_123] <- "mTORC1-3"
+  dat$group[sig & row_id %in% shared_123] <- "mTORC1-3"
+
+  stopifnot(all(dat$group == "Not significant" | sig))
 
   # interactive plot (plotly)
   if (opts_knit$get("rmarkdown.pandoc.to") == "html") {
@@ -475,11 +484,11 @@ deseq_nutri[["rap"]] %>%
 
 ```{r rptor_nutri_tx_volcano_plot, message = FALSE, warning = FALSE}
 # significant genes for each complex knockout
-mtorc1_tx_nutri_genes <- top_sig_symbols(deseq_nutri[["rap"]], cfg$volcano_num_sig)
+mtorc1_tx_nutri_genes <- top_sig_ids(deseq_nutri[["rap"]], cfg$volcano_num_sig, "ensgene")
 
-mtorc2_tx_nutri_genes <- top_sig_symbols(deseq_nutri[["ric"]], cfg$volcano_num_sig)
+mtorc2_tx_nutri_genes <- top_sig_ids(deseq_nutri[["ric"]], cfg$volcano_num_sig, "ensgene")
 
-mtorc3_tx_nutri_genes <- top_sig_symbols(deseq_nutri[["meak7"]], cfg$volcano_num_sig)
+mtorc3_tx_nutri_genes <- top_sig_ids(deseq_nutri[["meak7"]], cfg$volcano_num_sig, "ensgene")
 
 plot_volcano(deseq_nutri[["rap"]],
              mtorc1_tx_nutri_genes, mtorc2_tx_nutri_genes, mtorc3_tx_nutri_genes,
@@ -506,11 +515,11 @@ table(duplicated(phospho_nutri_rap_full$symbol))
 
 ```{r rptor_nutri_phospho_volcano_plot, message = FALSE, warning = FALSE}
 # significant genes for each complex knockout
-mtorc1_phospho_nutri_genes <- top_sig_symbols(phospho_nutri_rap, cfg$volcano_num_sig)
+mtorc1_phospho_nutri_genes <- top_sig_ids(phospho_nutri_rap, cfg$volcano_num_sig, "symbol")
 
-mtorc2_phospho_nutri_genes <- top_sig_symbols(phospho_nutri_ric, cfg$volcano_num_sig)
+mtorc2_phospho_nutri_genes <- top_sig_ids(phospho_nutri_ric, cfg$volcano_num_sig, "symbol")
 
-mtorc3_phospho_nutri_genes <- top_sig_symbols(phospho_nutri_meak7, cfg$volcano_num_sig)
+mtorc3_phospho_nutri_genes <- top_sig_ids(phospho_nutri_meak7, cfg$volcano_num_sig, "symbol")
 
 plot_volcano(phospho_nutri_rap,
              mtorc1_phospho_nutri_genes, mtorc2_phospho_nutri_genes, mtorc3_phospho_nutri_genes,
@@ -563,11 +572,11 @@ deseq_starved[["rap"]] %>%
 
 ```{r rptor_starved_tx_volcano_plot, message = FALSE, warning = FALSE}
 # significant genes for each complex knockout
-mtorc1_tx_starved_genes <- top_sig_symbols(deseq_starved[["rap"]], cfg$volcano_num_sig)
+mtorc1_tx_starved_genes <- top_sig_ids(deseq_starved[["rap"]], cfg$volcano_num_sig, "ensgene")
 
-mtorc2_tx_starved_genes <- top_sig_symbols(deseq_starved[["ric"]], cfg$volcano_num_sig)
+mtorc2_tx_starved_genes <- top_sig_ids(deseq_starved[["ric"]], cfg$volcano_num_sig, "ensgene")
 
-mtorc3_tx_starved_genes <- top_sig_symbols(deseq_starved[["meak7"]], cfg$volcano_num_sig)
+mtorc3_tx_starved_genes <- top_sig_ids(deseq_starved[["meak7"]], cfg$volcano_num_sig, "ensgene")
 
 plot_volcano(deseq_starved[["rap"]],
              mtorc1_tx_starved_genes, mtorc2_tx_starved_genes, mtorc3_tx_starved_genes,
@@ -594,11 +603,11 @@ table(duplicated(phospho_starved_rap_full$symbol))
 
 ```{r rptor_starved_phospho_volcano_plot, message = FALSE, warning = FALSE}
 # significant genes for each complex knockout
-mtorc1_phospho_starved_genes <- top_sig_symbols(phospho_starved_rap, cfg$volcano_num_sig)
+mtorc1_phospho_starved_genes <- top_sig_ids(phospho_starved_rap, cfg$volcano_num_sig, "symbol")
 
-mtorc2_phospho_starved_genes <- top_sig_symbols(phospho_starved_ric, cfg$volcano_num_sig)
+mtorc2_phospho_starved_genes <- top_sig_ids(phospho_starved_ric, cfg$volcano_num_sig, "symbol")
 
-mtorc3_phospho_starved_genes <- top_sig_symbols(phospho_starved_meak7, cfg$volcano_num_sig)
+mtorc3_phospho_starved_genes <- top_sig_ids(phospho_starved_meak7, cfg$volcano_num_sig, "symbol")
 
 plot_volcano(phospho_starved_rap,
              mtorc1_phospho_starved_genes, mtorc2_phospho_starved_genes, mtorc3_phospho_starved_genes,
@@ -749,11 +758,11 @@ table(duplicated(phospho_starved_ric_full$symbol))
 
 ```{r rictor_starved_phospho_volcano_plot, message = FALSE, warning = FALSE}
 # significant genes for each complex knockout
-mtorc1_phospho_starved_genes <- top_sig_symbols(phospho_starved_rap, cfg$volcano_num_sig)
+mtorc1_phospho_starved_genes <- top_sig_ids(phospho_starved_rap, cfg$volcano_num_sig, "symbol")
 
-mtorc2_phospho_starved_genes <- top_sig_symbols(phospho_starved_ric, cfg$volcano_num_sig)
+mtorc2_phospho_starved_genes <- top_sig_ids(phospho_starved_ric, cfg$volcano_num_sig, "symbol")
 
-mtorc3_phospho_starved_genes <- top_sig_symbols(phospho_starved_meak7, cfg$volcano_num_sig)
+mtorc3_phospho_starved_genes <- top_sig_ids(phospho_starved_meak7, cfg$volcano_num_sig, "symbol")
 
 plot_volcano(phospho_starved_ric,
              mtorc1_phospho_starved_genes, mtorc2_phospho_starved_genes, mtorc3_phospho_starved_genes,
