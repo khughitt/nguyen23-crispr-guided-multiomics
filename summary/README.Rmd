@@ -18,13 +18,13 @@ Here, differential abundance results summarized for each of the mTOR complex
 knockouts, for both the transcriptome and phosphoproteome datasets.
 
 DESeq2 was used to assess differential expression at the transcriptome level, while Proteome
-Discoverer was used to detect differerences across conditions at the phosphoproteome level.
+Discoverer was used to detect differences across conditions at the phosphoproteome level.
 
 In order to attempt to understand how things are changing across the different levels of expression
 and regulation, proteins described in the phosphoproteome data are mapped to putative genes using an
-ID mapping from Uniprot.
+ID mapping from UniProt.
 
-_Note_: in the summary tables below, values less than 1e-11 will be printined as "0"'s. For the
+_Note_: in the summary tables below, values less than 1e-11 will be printed as "0"'s. For the
 precise values, refer to the actual results tables provided in a separate supplemental file.
 
 # Methods & Results
@@ -146,6 +146,25 @@ plot_volcano <- function(dat, mtorc1_genes, mtorc2_genes, mtorc3_genes, target, 
                            "<b>Adj. P-val:</b> ", padj, "<extra></extra>")
     }
 
+    # label KIF1A
+    kif1a <- dat %>%
+      filter(symbol == "KIF1A") %>%
+      as.data.frame()
+
+    #[dat$symbol == "KIF1A", ]
+
+    kif1a_annot <- list(
+      x = kif1a$log2ratio,
+      y = kif1a$log10pval,
+      text = "KIF1A",
+      xref = "x",
+      yref = "y",
+      showarrow = TRUE,
+      arrowhead = 1,
+      ax = -20,
+      ay = -40
+    )
+
     plot_ly(data = dat,
             x = ~log2ratio,
             y = ~log10pval,
@@ -158,6 +177,7 @@ plot_volcano <- function(dat, mtorc1_genes, mtorc2_genes, mtorc3_genes, target, 
       layout(xaxis = list(range = xlims), yaxis = list(range = ylims)) %>%
       layout(title = plot_title) %>%
       layout(shapes = list(vline(-1), vline(1))) %>%
+      layout(annotations = kif1a_annot) %>%
       add_trace(type = "scatter", hovertemplate = "%{text}", showlegend = FALSE)
 
   } else {
