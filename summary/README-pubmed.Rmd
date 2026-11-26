@@ -98,6 +98,11 @@ plot_volcano <- function(dat, pubmed_gene_stats, plot_title, xlims, ylims, data_
   # drop genes with no associated mtor/hippo articles in the literature
   dat <- dat[!is.na(dat$score), ]
 
+  # draw points beyond the axis limits at the limits (as triangles) rather than dropping them
+  dat$clipped <- dat$log2ratio < xlims[[1]] | dat$log2ratio > xlims[[2]] | dat$log10pval > ylims[[2]]
+  dat$log2ratio <- pmin(pmax(dat$log2ratio, xlims[[1]]), xlims[[2]])
+  dat$log10pval <- pmin(dat$log10pval, ylims[[2]])
+
   # interactive plot (plotly)
   if (opts_knit$get("rmarkdown.pandoc.to") == "html") {
     library(plotly)
@@ -130,6 +135,7 @@ plot_volcano <- function(dat, pubmed_gene_stats, plot_title, xlims, ylims, data_
               color = ~score,
               size = ~score,
               line = list(width = 0),
+              symbol = ~ifelse(clipped, "triangle-up", "circle"),
               colorscale = colormap
             ),
             text = hover_text)
@@ -142,8 +148,9 @@ plot_volcano <- function(dat, pubmed_gene_stats, plot_title, xlims, ylims, data_
 
   } else {
     # static plot (ggplot2)
-    ggplot(data = dat, aes(x = log2ratio, y = log10pval, color = score)) +
+    ggplot(data = dat, aes(x = log2ratio, y = log10pval, color = score, shape = clipped)) +
       geom_point() +
+      scale_shape_manual(values = c(`FALSE` = 16, `TRUE` = 17), guide = "none") +
       scale_colour_viridis(option = "plasma") +
       ggtitle(plot_title) +
       geom_vline(xintercept = c(-1, 1), color = "#FF4444") +
@@ -281,7 +288,9 @@ phospho_nutri <- read_tsv(phospho_nutri_infile, show_col_types = FALSE) %>%
          meak7_pval = `Abundance Ratio P-Value: (M7_del_SR) / (V_del_4R)`)
 
 # add gene symbols
-phospho_nutri$symbol <- mapping$symbol[match(phospho_nutri$uniprot, mapping$uniprotkb_ac)]
+# the mapping only lists canonical accessions, so isoform accessions (e.g. "P09496-2") are
+# mapped via their canonical entry ("P09496")
+phospho_nutri$symbol <- mapping$symbol[match(sub("-[0-9]+$", "", phospho_nutri$uniprot), mapping$uniprotkb_ac)]
 
 phospho_nutri <- phospho_nutri %>%
   select(uniprot, symbol, everything())
@@ -327,7 +336,9 @@ phospho_starved <- phospho_starved %>%
   select(-rap_ratio, -ric_ratio, -meak7_ratio)
 
 # add gene symbols
-phospho_starved$symbol <- mapping$symbol[match(phospho_starved$uniprot, mapping$uniprotkb_ac)]
+# the mapping only lists canonical accessions, so isoform accessions (e.g. "P09496-2") are
+# mapped via their canonical entry ("P09496")
+phospho_starved$symbol <- mapping$symbol[match(sub("-[0-9]+$", "", phospho_starved$uniprot), mapping$uniprotkb_ac)]
 
 phospho_starved <- phospho_starved %>%
   select(uniprot, symbol, everything())
@@ -473,7 +484,7 @@ plot_volcano(deseq_starved[["rap"]],
 
 ### Phosphoproteome (ΔRPTOR starved)
 
-```{r rptor_starved_volcano_plot, message = FALSE, warning = FALSE}
+```{r rptor_starved_phospho_volcano_plot, message = FALSE, warning = FALSE}
 plot_volcano(phospho_starved_rap,
              pubmed_gene_stats,
              sprintf("ΔRPTOR Phosphoproteome Differential Abundance (starved, %s)", plt_suffix),
