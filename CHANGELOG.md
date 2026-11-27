@@ -39,6 +39,11 @@ relative to the version shared with co-authors in April 2023.
   nutrient-fed and starved cells.
 - `tx/downstream/config/config.example.yml`.
 
+### Changed
+
+- `summary/README-pubmed.Rmd`: the literature target (mTOR or Hippo) is a render parameter
+  (`pubmed_target`) instead of a constant edited in the source.
+
 ### Effect on results
 
 Rerunning RNA-seq with these fixes (2026-11): condition log2 fold changes correlate at r >= 0.999

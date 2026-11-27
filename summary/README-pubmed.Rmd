@@ -10,6 +10,10 @@ output:
     toc: true
     toc_depth: 3
     latex_engine: xelatex
+params:
+  # literature target: "mtor" or "hippo"
+  # render with: rmarkdown::render("README-pubmed.Rmd", params = list(pubmed_target = "hippo"))
+  pubmed_target: "mtor"
 ---
 
 # Overview
@@ -51,8 +55,8 @@ TX_YLIMS <- list(0, 160)
 PHOSPHO_XLIMS <- list(-3, 3)
 PHOSPHO_YLIMS <- list(0, 14)
 
-# target? ["mtor"|"hippo"]
-PUBMED_TARGET = "mtor"
+# literature target ("mtor" or "hippo"), set by the "pubmed_target" render parameter
+PUBMED_TARGET <- match.arg(params$pubmed_target, c("mtor", "hippo"))
 
 if (PUBMED_TARGET == "mtor") {
   plt_suffix <- "mTOR"
