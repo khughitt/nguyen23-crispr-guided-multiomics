@@ -70,8 +70,13 @@ pubmed:
     cd pubmed && JUPYTER_PATH="{{envs}}/pubmed/share/jupyter" {{run}} "{{envs}}/pubmed" "{{envs}}/pubmed/bin/python" -m nbconvert --to notebook --execute --ExecutePreprocessor.kernel_name=python3 --output-dir output pubmed-hippo-mtor-co-occurrence.ipynb
 
 # 5. summary reports (summary.pdf, summary-pubmed-{mtor,hippo}.pdf)
-summary:
-    cd summary && {{pdf_env}} {{run}} "{{envs}}/summary" "{{envs}}/summary/bin/Rscript" render.R
+summary: _summary
+
+# render a single literature summary (mtor or hippo)
+summary-pubmed target: (_summary target)
+
+_summary *args:
+    cd summary && {{pdf_env}} {{run}} "{{envs}}/summary" "{{envs}}/summary/bin/Rscript" render.R "$@"
 
 # 6. knockout vs. WT figures (tx/figures)
 figures:

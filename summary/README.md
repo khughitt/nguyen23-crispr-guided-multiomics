@@ -10,12 +10,12 @@ and phosphoproteomics analysis results:
 Run `just setup` and then `just summary` from the repository root to render all three PDFs
 with the locked R, Pandoc, and Tectonic environment.
 
-`README-pubmed.Rmd` takes the literature target as a render parameter (`mtor`, the default, or
-`hippo`):
+To render one literature PDF in the same locked environment, run either command from the
+repository root.
 
-```r
-rmarkdown::render("README-pubmed.Rmd", "pdf_document", params = list(pubmed_target = "hippo"),
-                  output_file = "summary-pubmed-hippo.pdf")
+```sh
+just summary-pubmed mtor
+just summary-pubmed hippo
 ```
 
 Both reports read `config/config.yml` (see `config/config.example.yml`) relative to this directory.

@@ -63,6 +63,8 @@ The Snakemake recipes pass extra arguments to Snakemake (`just data-prep -n` for
 paper (`data/pubmed/`), not the output of step 4; copy `pubmed/output/*_article_gene_stats.csv`
 there to use a new run.
 
+Use `just summary-pubmed mtor` or `just summary-pubmed hippo` to render one literature PDF.
+
 ### Updating an environment
 
 Change `env/env.yml` in the relevant analysis directory. From that directory, regenerate and
