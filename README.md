@@ -29,3 +29,24 @@ One part of the analysis that was performed separately and is not documented her
 phosphoproteomics data preparation and abundance estimation. This was performed using [Proteome
 Discover](https://www.thermofisher.com/us/en/home/industrial/mass-spectrometry/liquid-chromatography-mass-spectrometry-lc-ms/lc-ms-software/multi-omics-data-analysis/proteome-discoverer-software.html),
 and the outputs from that analysis are what is included in the `data/phospho-xx.tsv` input datasets.
+
+## External references
+
+The analyses use the following pinned external references. Local paths are set in each analysis's
+config (or, for `phospho/`, at the top of the report); MD5 sums let a different copy be checked.
+
+| Resource | Release | Used by | File (MD5) |
+| --- | --- | --- | --- |
+| GRCh38 HISAT2 index (refgenie) | 2020 | `tx/data-prep` | refgenie digest `2230c535660fb4774114bfa966a62f823fdb6d21acf138d4` |
+| Ensembl GTF | 105 | `tx/data-prep` (counting), `tx/downstream` | `Homo_sapiens.GRCh38.105.gtf` (`1a4fd193e6f0de21381247bc0196d74d`) |
+| Gene symbols for Ensembl ids | annotables 0.2.0 | `tx/downstream` (DESeq2 tables), `summary/` | pinned in `tx/downstream/env/env.yml` |
+| UniProt ID mapping | 2022_10 | `phospho/`, `summary/` | `HUMAN_9606_idmapping.dat.gz` (`759556278cc3067ecaf006801eb066c9`) |
+| MSigDB Hallmark gene sets | 2023.1 | `tx/downstream`, `phospho/` | `h.all.v2023.1.Hs.symbols.gmt` (`66826fff32bd438f655034e49648a6c5`) |
+| Reactome pathways | release 98 (2026-11-22) | `tx/figures` | `ReactomePathways.gmt` (`5c80cf46ea1b3481c030e1c16010b848`) |
+| Current gene symbols | org.Hs.eg.db (recorded in the session info) | `tx/figures` | |
+
+UniProt 2022_10 matches the time of the Proteome Discoverer search. Later releases retire many of
+the unreviewed (TrEMBL) accessions in the search results (release 2026_04 maps 232 fewer of them,
+including CDCP1's `A0A024R2T5`), so the mapping is not updated to a current release. Its gene symbols
+are also contemporary with the annotables symbols in the DESeq2 tables, which the summary report
+matches them against.

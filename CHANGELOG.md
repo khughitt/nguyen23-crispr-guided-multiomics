@@ -41,6 +41,10 @@ relative to the version shared with co-authors in April 2023.
 
 ### Changed
 
+- **External references:** the phospho report now uses the same UniProt ID mapping as the summary
+  report (release 2022_10, previously 2023_03) and the same MSigDB Hallmark file as the RNA-seq GSEA
+  (2023.1, previously `msigdbr` 7.5.1). The top-level README lists every pinned reference with its
+  MD5 sum, and the phospho report prints the MD5 sums of its inputs.
 - `summary/README-pubmed.Rmd`: the literature target (mTOR or Hippo) is a render parameter
   (`pubmed_target`) instead of a constant edited in the source.
 
@@ -50,3 +54,9 @@ Rerunning RNA-seq with these fixes (2026-11): condition log2 fold changes correl
 with the 2023 run and DE gene counts change by < 1%; mitochondrial genes are now tested (1-17 DE per
 contrast). Hallmark `MTORC1_SIGNALING` in RPTOR KO vs. vector (starved) moves from adjusted P 0.047
 to 0.057.
+
+Switching the phospho report to UniProt 2022_10 renames 3 genes (UniProt 2023_03 used newer
+symbols, e.g. NHERF1 for SLC9A3R1) and maps one more (BNIP2). SLC9A3R1 is a Hallmark
+`MTORC1_SIGNALING` member that the 2023_03 name did not match, so the RPTOR KO (nutrient-fed)
+phospho `MTORC1_SIGNALING` call moves from adjusted P 0.088 to 0.013, and three more gene sets pass
+the 0.15 cut-off, each just below it. Hallmark 2023.1 instead of 7.5.1 changes no phospho result.

@@ -32,7 +32,6 @@ precise values, refer to the actual results tables provided in a separate supple
 ## Setup
 
 ```{r load_libraries, message = FALSE}
-library(annotables)
 library(tidyverse)
 library(yaml)
 library(RColorBrewer)
