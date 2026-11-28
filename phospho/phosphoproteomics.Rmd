@@ -63,7 +63,6 @@ _nutrient-fed_ section of the _transcriptomics_ gene set enrichment results.
 library(clusterProfiler)
 library(enrichplot)
 library(ggnewscale)
-library(msigdbr)
 library(tidyverse)
 library(xlsx)
 
@@ -78,10 +77,17 @@ knitr::opts_chunk$set(
 # output directory?
 out_dir <- "output/"
 
-# path to uniprot id mapping file
+# pinned external references (see "External references" in the top-level README)
+
+# UniProt id mapping (release 2022_10, from the time of the Proteome Discoverer search; later
+# releases retire many of the unreviewed (TrEMBL) accessions in the search results, e.g. CDCP1's
+# A0A024R2T5)
 # https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/idmapping/by_organism/
-# version used: 2023-03-01
-uniprot_mapping <- "/data/ref/uniprot/2023_03/HUMAN_9606_idmapping.dat.gz"
+uniprot_mapping <- "/data/ref/uniprot/2022_10/HUMAN_9606_idmapping.dat.gz"
+
+# MSigDB Hallmark gene sets (release 2023.1, the same file as the RNA-seq GSEA)
+# https://www.gsea-msigdb.org/gsea/downloads.jsp
+hallmark_gmt <- "/data/raw/msigdb/2023.1/h.all.v2023.1.Hs.symbols.gmt"
 
 FGSEA_NPERM <- 10000
 MIN_PADJ <- 0.15
@@ -94,11 +100,8 @@ uniprot <- read_tsv(uniprot_mapping, col_names = c("uniprotkb", "id_type", "id")
 ```
 
 ```{r load_gene_sets}
-# load gene MSIGdb gene sets
-gene_sets <- msigdbr(category = "H")
-
-gene_sets <- gene_sets %>%
-  select(gs_name, gene_symbol) %>%
+# load MSigDB Hallmark gene sets
+gene_sets <- read.gmt(hallmark_gmt) %>%
   distinct()
 ```
 
@@ -348,4 +351,15 @@ if (nrow(mtorc3_starved_res@result) > 0) {
 
 ```{r session_info}
 sessionInfo()
+```
+
+Input data MD5 sums:
+
+```{r file_info, results="asis"}
+input_files <- c("../data/phospho-peptides-nutri.tsv",
+                 "../data/phospho-peptides-starved.tsv",
+                 uniprot_mapping,
+                 hallmark_gmt)
+
+cat(sprintf("- **%s**: %s\n", basename(input_files), tools::md5sum(input_files)), sep = "")
 ```
