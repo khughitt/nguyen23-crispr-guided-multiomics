@@ -6,30 +6,54 @@ import os
 
 configfile: "config/config.yml"
 
-# Sample ids
-samples = ['Rap_d1_starved_2', 'Rap_d1_starved_4', 'Rap_d1_nutri_2', 'Rap_d1_starved_1',
-           'Rap_d1_starved_3', 'Rap_d1_nutri_3', 'Ric_d5_nutri_2', 'Rap_d1_nutri_4',
-           'Ric_d5_nutri_1', 'Rap_d1_nutri_1']
-
 # wildcards
 cell_lines = ['v_d4', 'm7_d5', 'Rap_d1', 'Ric_d5']
 nutrients = ['nutri', 'starved']
 replicates = ['1', '2', '3', '4']
 
+out_dir = config['output_dir']
+
+def per_sample(pattern):
+    return expand(pattern, cell=cell_lines, nutrient=nutrients, replicate=replicates)
+
 rule all:
     input:
-        expand(os.path.join(config['output_dir'], 'hisat2', '{cell}_{nutrient}_{replicate}_all_trimmed_sorted.bam'),
-                  cell=cell_lines, nutrient=nutrients, replicate=replicates)
+        per_sample(os.path.join(out_dir, 'hisat2', '{cell}_{nutrient}_{replicate}_all_trimmed_sorted.bam')),
+        os.path.join(out_dir, 'multiqc', 'multiqc_report.html')
+
+rule multiqc:
+    input:
+        config=os.path.join(workflow.basedir, 'config', 'multiqc.yml'),
+        reports=[
+            per_sample(os.path.join(out_dir, 'fastqc', 'untrimmed', '{cell}_{nutrient}_{replicate}_R1_all_fastqc.zip')),
+            per_sample(os.path.join(out_dir, 'fastqc', 'untrimmed', '{cell}_{nutrient}_{replicate}_R2_all_fastqc.zip')),
+            per_sample(os.path.join(out_dir, 'fastqc', 'trimmed', '{cell}_{nutrient}_{replicate}_R1_all_trimmed_fastqc.zip')),
+            per_sample(os.path.join(out_dir, 'fastqc', 'trimmed', '{cell}_{nutrient}_{replicate}_R2_all_trimmed_fastqc.zip')),
+            per_sample(os.path.join(out_dir, 'cutadapt', 'reports', '{cell}_{nutrient}_{replicate}.txt')),
+            per_sample(os.path.join(out_dir, 'hisat2', 'summary', '{cell}_{nutrient}_{replicate}.txt'))
+        ]
+    output:
+        os.path.join(out_dir, 'multiqc', 'multiqc_report.html')
+    shell:
+        """
+        multiqc \
+            --force \
+            --config {input.config} \
+            --outdir $(dirname {output}) \
+            --filename $(basename {output}) \
+            {input.reports}
+        """
 
 rule hisat2:
     input:
         r1=os.path.join(config['output_dir'], "cutadapt", "{cell}_{nutrient}_{replicate}_R1_all_trimmed.fastq.gz"),
         r2=os.path.join(config['output_dir'], "cutadapt", "{cell}_{nutrient}_{replicate}_R2_all_trimmed.fastq.gz")
     output:
-        os.path.join(config['output_dir'], 'hisat2', "{cell}_{nutrient}_{replicate}_all_trimmed_sorted.bam")
+        bam=os.path.join(config['output_dir'], 'hisat2', "{cell}_{nutrient}_{replicate}_all_trimmed_sorted.bam"),
+        summary=os.path.join(config['output_dir'], 'hisat2', 'summary', "{cell}_{nutrient}_{replicate}.txt")
     shell:
         """
-        tmp="{output}"
+        tmp="{output.bam}"
         tmp=${{tmp/.bam/.sam}}
 
         hisat2 \
@@ -38,9 +62,11 @@ rule hisat2:
            -2 {input.r2} \
            -p 4 \
            --no-unal \
+           --new-summary \
+           --summary-file {output.summary} \
            -S $tmp
 
-        samtools sort $tmp -o {output}
+        samtools sort $tmp -o {output.bam}
 
         rm $tmp
         """
@@ -71,7 +97,8 @@ rule cutadapt:
         r2=os.path.join(config['fastq_dir'], "{cell}_{nutrient}_{replicate}_R2_all.fastq.gz")
     output:
         r1=os.path.join(config['output_dir'], "cutadapt", "{cell}_{nutrient}_{replicate}_R1_all_trimmed.fastq.gz"),
-        r2=os.path.join(config['output_dir'], "cutadapt", "{cell}_{nutrient}_{replicate}_R2_all_trimmed.fastq.gz")
+        r2=os.path.join(config['output_dir'], "cutadapt", "{cell}_{nutrient}_{replicate}_R2_all_trimmed.fastq.gz"),
+        report=os.path.join(config['output_dir'], "cutadapt", "reports", "{cell}_{nutrient}_{replicate}.txt")
     shell:
         """
         cutadapt \
@@ -81,7 +108,8 @@ rule cutadapt:
             -A AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT \
             -q 20 \
             --minimum-length 25 \
-            {input.r1} {input.r2}
+            {input.r1} {input.r2} \
+            > {output.report}
         """
 
 rule fastqc_raw:

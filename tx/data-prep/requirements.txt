@@ -5,3 +5,4 @@ hisat2>=2.2
 samtools>=1.15
 fastqc
 cutadapt
+multiqc

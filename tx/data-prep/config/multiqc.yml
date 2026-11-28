@@ -1,0 +1,22 @@
+# MultiQC settings for the data-prep QA report
+
+# name each cutadapt report after its file ("<sample>.txt") rather than the last input on the
+# cutadapt command line (the R2 FASTQ), so trimming and alignment statistics share a row
+use_filename_as_sample_name:
+  - cutadapt
+
+# report raw and trimmed FastQC results as separate sections: both reduce to the sample name
+# "<sample>_R<n>_all", so in one section the trimmed results overwrite the raw ones
+module_order:
+  - fastqc:
+      name: "FastQC (raw)"
+      anchor: "fastqc_raw"
+      path_filters:
+        - "*/fastqc/untrimmed/*"
+  - cutadapt
+  - fastqc:
+      name: "FastQC (trimmed)"
+      anchor: "fastqc_trimmed"
+      path_filters:
+        - "*/fastqc/trimmed/*"
+  - hisat2

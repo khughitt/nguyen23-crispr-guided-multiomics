@@ -38,6 +38,9 @@ relative to the version shared with co-authors in April 2023.
 - `tx/figures`: knockout vs. WT summary figures (volcano plots, heatmaps, Reactome enrichment) for
   nutrient-fed and starved cells.
 - `tx/downstream/config/config.example.yml`.
+- `tx/data-prep` QA: the pipeline now runs FastQC on the raw and trimmed reads (the rules existed but
+  were never requested), keeps the cutadapt and HISAT2 alignment summaries (previously discarded),
+  and collects them in a MultiQC report. MultiQC 1.14 is added to the pinned environment.
 
 ### Changed
 
