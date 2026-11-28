@@ -4,6 +4,9 @@
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
+# pass recipe arguments to the shell as "$@", so arguments containing spaces stay whole
+set positional-arguments
+
 # conda environments for the Snakemake pipelines, created by `just setup`
 envs := justfile_directory() / ".envs"
 
@@ -20,19 +23,19 @@ default:
 
 # create the pinned conda environments for tx/data-prep and tx/downstream (needs micromamba)
 setup:
-    micromamba create -y -p {{envs}}/data-prep -f tx/data-prep/env/env.yml
-    micromamba create -y -p {{envs}}/downstream -f tx/downstream/env/env.yml
+    micromamba create -y -p "{{envs}}/data-prep" -f tx/data-prep/env/env.yml
+    micromamba create -y -p "{{envs}}/downstream" -f tx/downstream/env/env.yml
 
 # run every stage in pipeline order
 all: data-prep downstream phospho pubmed summary figures
 
 # 1. trim and align the RNA-seq reads, with QA (tx/data-prep)
 data-prep *args:
-    cd tx/data-prep && PATH={{envs}}/data-prep/bin:$PATH {{snakemake}} -j {{jobs}} {{args}}
+    cd tx/data-prep && PATH="{{envs}}/data-prep/bin:$PATH" {{snakemake}} -j {{jobs}} "$@"
 
 # 2. count reads, differential expression and GSEA (tx/downstream)
 downstream *args:
-    cd tx/downstream && PATH={{envs}}/downstream/bin:$PATH {{snakemake}} -j {{jobs}} {{args}}
+    cd tx/downstream && PATH="{{envs}}/downstream/bin:$PATH" {{snakemake}} -j {{jobs}} "$@"
 
 # 3. phosphoproteomics GSEA report (phospho/output/)
 phospho:

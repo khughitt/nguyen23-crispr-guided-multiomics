@@ -48,8 +48,8 @@ order (`just` lists them):
 
 1. `just setup` creates the pinned conda environments of the two Snakemake pipelines (needs
    [micromamba](https://mamba.readthedocs.io/)). The R reports and the PubMed notebook use the R and
-   Python found on `PATH`, with the packages each directory's `requirements.txt` (or `README.md`)
-   lists.
+   Python found on `PATH`, with the packages listed in each directory's `requirements.txt` (or, for
+   `tx/figures`, its `README.md`; the PubMed notebook needs pandas, pyarrow and jupyter).
 2. Copy each step's `config/config.example.yml` to `config/config.yml` and set its paths. The
    phospho report sets its inputs at the top of `phosphoproteomics.Rmd`; the PubMed notebook reads
    the files linked under `pubmed/data/`.

@@ -338,7 +338,7 @@ xlsx_sheets <- list(
 )
 xlsx_sheets <- c(xlsx_sheets[1], Filter(function(x) nrow(x) > 0, xlsx_sheets[-1]))
 
-openxlsx::write.xlsx(xlsx_sheets, file = xlsx_outfile, overwrite = TRUE)
+openxlsx::write.xlsx(xlsx_sheets, file = xlsx_outfile, rowNames = TRUE, overwrite = TRUE)
 ```
 
 ## Session Info
