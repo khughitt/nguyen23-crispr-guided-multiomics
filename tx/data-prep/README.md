@@ -32,21 +32,8 @@ Under the configured `output_dir`:
 
 ## Usage
 
-To run the pipeline, start by creating a conda environment from the pinned environment file:
-
-```
-conda env create -n nguyen23-rnaseq-prep -f env/env.yml
-```
-
-Activate the environment using:
-
-```
-conda activate nguyen23-rnaseq-prep
-```
-
-(`requirements.txt` lists the same tools unpinned.)
-
-Next, copy the example config file located at "config/config.example.yml" to "config.yml", and
+Run `just setup` from the repository root to create the locked environment.
+Copy the example config file to `config/config.yml` in this directory and
 modify the directories to indicate where the pipeline should expect to find the required input
 reads and HISAT2 index, and where outputs should be saved to:
 
@@ -56,10 +43,10 @@ cp config/config.example.yml config/config.yml
 $EDITOR config/config.yml
 ```
 
-Finally, launch the pipeline with a desired number of jobs:
+From the repository root, launch the pipeline with the desired number of jobs:
 
 ```
-snakemake -j <num_jobs>
+JOBS=4 just data-prep
 ```
 
 An output directory written before the QA outputs were added (cutadapt reports, HISAT2 summaries)

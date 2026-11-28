@@ -7,6 +7,7 @@ relative to the version shared with co-authors in April 2023.
 
 ### Fixed
 
+- **Literature summaries:** use a unique knitr label for each chunk so both reports render.
 - **DESeq2:** `knockout_*` contrast tables were written with the log2 fold-change sign inverted
   relative to their file names.
 - **featureCounts:** reads on `chrM` and unplaced contigs were not counted, because the HISAT2 index
@@ -47,6 +48,8 @@ relative to the version shared with co-authors in April 2023.
 
 ### Changed
 
+- **Analysis environments:** `just setup` installs one explicit Linux x86-64 Conda lock per
+  stage, and each analysis recipe runs in its own environment. The PDF reports use Tectonic.
 - **External references:** the phospho report now uses the same UniProt ID mapping as the summary
   report (release 2022_10, previously 2023_03) and the same MSigDB Hallmark file as the RNA-seq GSEA
   (2023.1, previously `msigdbr` 7.5.1). The top-level README lists every pinned reference with its
@@ -57,6 +60,9 @@ relative to the version shared with co-authors in April 2023.
   the Java-based `xlsx` package, with the same sheets and columns.
 
 ### Effect on results
+
+The locked figures run matched the previous DE and Reactome tables, including q-values and
+workbook columns, across all six contrasts.
 
 Rerunning RNA-seq with these fixes (2026-11): condition log2 fold changes correlate at r >= 0.999
 with the 2023 run and DE gene counts change by < 1%; mitochondrial genes are now tested (1-17 DE per

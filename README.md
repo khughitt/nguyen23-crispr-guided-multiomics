@@ -37,19 +37,23 @@ order (`just` lists them):
 
 | Step | Recipe | Directory | Reads | Environment |
 | --- | --- | --- | --- | --- |
-| 1 | `just data-prep` | `tx/data-prep` | raw FASTQ files | `.envs/data-prep` |
-| 2 | `just downstream` | `tx/downstream` | step 1 alignments | `.envs/downstream` |
-| 3 | `just phospho` | `phospho` | `data/phospho-peptides-*.tsv` | R on `PATH` |
-| 4 | `just pubmed` | `pubmed` | PubMed and PubTator files linked under `pubmed/data/` | Python on `PATH` (pandas, pyarrow, jupyter) |
-| 5 | `just summary` | `summary` | step 2 results, `data/phospho-peptides-*.tsv`, `data/pubmed/` | R on `PATH` |
-| 6 | `just figures` | `tx/figures` | step 2 results | R on `PATH` |
+| 1 | `just data-prep` | `tx/data-prep` | raw FASTQ files | `.envs/linux-64/data-prep` |
+| 2 | `just downstream` | `tx/downstream` | step 1 alignments | `.envs/linux-64/downstream` |
+| 3 | `just phospho` | `phospho` | `data/phospho-peptides-*.tsv` | `.envs/linux-64/phospho` |
+| 4 | `just pubmed` | `pubmed` | PubMed and PubTator files linked under `pubmed/data/` | `.envs/linux-64/pubmed` |
+| 5 | `just summary` | `summary` | step 2 results, `data/phospho-peptides-*.tsv`, `data/pubmed/` | `.envs/linux-64/summary` |
+| 6 | `just figures` | `tx/figures` | step 2 results | `.envs/linux-64/figures` |
 
 `just all` runs every step. First:
 
-1. `just setup` creates the pinned conda environments of the two Snakemake pipelines (needs
-   [micromamba](https://mamba.readthedocs.io/)). The R reports and the PubMed notebook use the R and
-   Python found on `PATH`, with the packages listed in each directory's `requirements.txt` (or, for
-   `tx/figures`, its `README.md`; the PubMed notebook needs pandas, pyarrow and jupyter).
+1. On Linux x86-64, run `just setup` with [Micromamba](https://mamba.readthedocs.io/en/stable/user_guide/micromamba.html),
+   `curl` and `sha256sum` available. Setup installs the exact builds in each stage's
+   `env/conda-linux-64.lock` and verifies and installs the additional R sources in
+   `tx/figures/env/r-sources.lock` into the figure environment. Run it again
+   after updating the locks. The two PDF report environments include Pandoc and Tectonic.
+   Both use the [TeX Live 2022.0r0 bundle](https://data1b.fullyjustified.net/tlextras-2022.0r0.tar)
+   and share a cache inside `.envs/linux-64`. The first PDF render fetches LaTeX support files and
+   can take several minutes on a slow connection.
 2. Copy each step's `config/config.example.yml` to `config/config.yml` and set its paths. The
    phospho report sets its inputs at the top of `phosphoproteomics.Rmd`; the PubMed notebook reads
    the files linked under `pubmed/data/`.
@@ -59,10 +63,24 @@ The Snakemake recipes pass extra arguments to Snakemake (`just data-prep -n` for
 paper (`data/pubmed/`), not the output of step 4; copy `pubmed/output/*_article_gene_stats.csv`
 there to use a new run.
 
+Use `just summary-pubmed mtor` or `just summary-pubmed hippo` to render one literature PDF.
+
+### Updating an environment
+
+Change `env/env.yml` in the relevant analysis directory. From that directory, regenerate and
+review its explicit lock with [conda-lock](https://conda.github.io/conda-lock/output/) 4.0.4
+and Micromamba, then commit the spec and lock together.
+
+```sh
+CONDA_FLAGS=--strict-channel-priority conda-lock lock --micromamba -p linux-64 -k explicit \
+  --filename-template 'env/conda-{platform}.lock' -f env/env.yml
+```
+
 ## External references
 
-The analyses use the following pinned external references. Local paths are set in each analysis's
-config (or, for `phospho/`, at the top of the report); MD5 sums let a different copy be checked.
+The analyses use the following pinned external references. Set input paths in each analysis's
+config or at the top of the phospho report. Setup supplies the figure annotation package.
+The checksums identify the expected files.
 
 | Resource | Release | Used by | File (MD5) |
 | --- | --- | --- | --- |
@@ -72,7 +90,7 @@ config (or, for `phospho/`, at the top of the report); MD5 sums let a different 
 | UniProt ID mapping | 2022_10 | `phospho/`, `summary/` | `HUMAN_9606_idmapping.dat.gz` (`759556278cc3067ecaf006801eb066c9`) |
 | MSigDB Hallmark gene sets | 2023.1 | `tx/downstream`, `phospho/` | `h.all.v2023.1.Hs.symbols.gmt` (`66826fff32bd438f655034e49648a6c5`) |
 | Reactome pathways | release 98 (2026-11-22) | `tx/figures` | `ReactomePathways.gmt` (`5c80cf46ea1b3481c030e1c16010b848`) |
-| Current gene symbols | org.Hs.eg.db (recorded in the session info) | `tx/figures` | |
+| Current gene symbols | org.Hs.eg.db 3.23.1 (Bioconductor 3.23) | `tx/figures` | Source archive SHA-256 in `tx/figures/env/r-sources.lock` |
 
 UniProt 2022_10 matches the time of the Proteome Discoverer search. Later releases retire many of
 the unreviewed (TrEMBL) accessions in the search results (release 2026_04 maps 232 fewer of them,

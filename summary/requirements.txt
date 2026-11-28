@@ -1,7 +1,0 @@
-r-base>=4.3
-r-annotables
-r-rmarkdown
-r-plotly
-r-tidyverse
-r-venndiagram
-r-openxlsx

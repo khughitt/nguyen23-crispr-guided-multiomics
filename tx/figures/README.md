@@ -32,14 +32,15 @@ The inputs are the outputs of the `tx/downstream` pipeline: the raw count matrix
 
 ## Usage
 
+Run `just setup` from the repository root to install the locked environment, including the
+pinned clusterProfiler and org.Hs.eg.db versions. Configure the input and output paths in this
+directory.
+
 ```
 cp config/config.example.yml config/config.yml
 $EDITOR config/config.yml
-Rscript ko_vs_wt_figures.R config/config.yml
 ```
 
+Run `just figures` from the repository root.
 For each comparison, the output directory receives a figure (`<ko>_<nutrient>.pdf` and `.png`)
 and a workbook (`<ko>_<nutrient>.xlsx`) listing the DE genes and the full Reactome results.
-
-Required R packages: tidyverse, DESeq2, limma, ggrepel, patchwork (>= 1.2), clusterProfiler,
-org.Hs.eg.db, AnnotationDbi, openxlsx, yaml.
