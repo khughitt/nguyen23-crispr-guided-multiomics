@@ -30,6 +30,35 @@ phosphoproteomics data preparation and abundance estimation. This was performed 
 Discover](https://www.thermofisher.com/us/en/home/industrial/mass-spectrometry/liquid-chromatography-mass-spectrometry-lc-ms/lc-ms-software/multi-omics-data-analysis/proteome-discoverer-software.html),
 and the outputs from that analysis are what is included in the `data/phospho-xx.tsv` input datasets.
 
+## Running the analyses
+
+A [just](https://just.systems/) recipe runs each analysis from the repository root, in pipeline
+order (`just` lists them):
+
+| Step | Recipe | Directory | Reads | Environment |
+| --- | --- | --- | --- | --- |
+| 1 | `just data-prep` | `tx/data-prep` | raw FASTQ files | `.envs/data-prep` |
+| 2 | `just downstream` | `tx/downstream` | step 1 alignments | `.envs/downstream` |
+| 3 | `just phospho` | `phospho` | `data/phospho-peptides-*.tsv` | R on `PATH` |
+| 4 | `just pubmed` | `pubmed` | PubMed and PubTator files linked under `pubmed/data/` | Python on `PATH` (pandas, pyarrow, jupyter) |
+| 5 | `just summary` | `summary` | step 2 results, `data/phospho-peptides-*.tsv`, `data/pubmed/` | R on `PATH` |
+| 6 | `just figures` | `tx/figures` | step 2 results | R on `PATH` |
+
+`just all` runs every step. First:
+
+1. `just setup` creates the pinned conda environments of the two Snakemake pipelines (needs
+   [micromamba](https://mamba.readthedocs.io/)). The R reports and the PubMed notebook use the R and
+   Python found on `PATH`, with the packages each directory's `requirements.txt` (or `README.md`)
+   lists.
+2. Copy each step's `config/config.example.yml` to `config/config.yml` and set its paths. The
+   phospho report sets its inputs at the top of `phosphoproteomics.Rmd`; the PubMed notebook reads
+   the files linked under `pubmed/data/`.
+
+The Snakemake recipes pass extra arguments to Snakemake (`just data-prep -n` for a dry run) and run
+`JOBS` jobs in parallel (default 4). The summary reports read the PubMed results released with the
+paper (`data/pubmed/`), not the output of step 4; copy `pubmed/output/*_article_gene_stats.csv`
+there to use a new run.
+
 ## External references
 
 The analyses use the following pinned external references. Local paths are set in each analysis's

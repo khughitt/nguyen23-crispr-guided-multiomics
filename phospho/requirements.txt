@@ -2,6 +2,6 @@ r-base>=4.1
 r-ggnewscale
 r-rmarkdown
 r-tidyverse
-r-xlsx
+r-openxlsx
 bioconductor-clusterprofiler
 bioconductor-enrichplot
