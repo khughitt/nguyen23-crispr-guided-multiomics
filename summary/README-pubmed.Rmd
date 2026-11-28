@@ -461,7 +461,7 @@ plot_volcano(phospho_nutri_rap,
 Are there genes which were found to be differentially expressed in the ΔRPTOR transcriptome data,
 which also appear to encode proteins that are differentially phosphorylated?
 
-```{r tx_vs_phospho}
+```{r rptor_nutri_tx_vs_phospho}
 phospho_nutri_rap$tx_pval <- deseq_nutri[["rap"]]$pvalue[match(phospho_nutri_rap$symbol, deseq_nutri[["rap"]]$symbol)]
 phospho_nutri_rap$tx_padj <- deseq_nutri[["rap"]]$padj[match(phospho_nutri_rap$symbol, deseq_nutri[["rap"]]$symbol)]
 
@@ -501,7 +501,7 @@ plot_volcano(phospho_starved_rap,
 Are there genes which were found to be differentially expressed in the ΔRPTOR transcriptome data,
 which also appear to encode proteins that are differentially phosphorylated?
 
-```{r tx_vs_phospho}
+```{r rptor_starved_tx_vs_phospho}
 phospho_starved_rap$tx_pval <- deseq_starved[["rap"]]$pvalue[match(phospho_starved_rap$symbol, deseq_starved[["rap"]]$symbol)]
 phospho_starved_rap$tx_padj <- deseq_starved[["rap"]]$padj[match(phospho_starved_rap$symbol, deseq_starved[["rap"]]$symbol)]
 
@@ -529,7 +529,7 @@ phospho_starved_rap %>%
 
 ### Transcriptome (ΔRICTOR nutrient-fed)
 
-```{r ric_nutri_volcano_plot, message = FALSE, warning = FALSE}
+```{r rictor_nutri_tx_volcano_plot, message = FALSE, warning = FALSE}
 plot_volcano(deseq_nutri[["ric"]],
                  pubmed_gene_stats,
              sprintf("ΔRICTOR Transcriptome Differential Expression (nutrient-fed, %s)", plt_suffix),
@@ -538,7 +538,7 @@ plot_volcano(deseq_nutri[["ric"]],
 
 ### Phosphoproteome (ΔRICTOR nutrient-fed)
 
-```{r ric_nutri_volcano_plot, message = FALSE, warning = FALSE}
+```{r rictor_nutri_phospho_volcano_plot, message = FALSE, warning = FALSE}
 plot_volcano(phospho_nutri_ric,
                  pubmed_gene_stats,
              sprintf("ΔRICTOR Phosphoproteome Differential Abundance (nutrient-fed, %s)", plt_suffix),
@@ -551,7 +551,7 @@ plot_volcano(phospho_nutri_ric,
 Are there genes which were found to be differentially expressed in the ΔRICTOR transcriptome data,
 which also appear to encode proteins that are differentially phosphorylated?
 
-```{r tx_vs_phospho}
+```{r rictor_nutri_tx_vs_phospho}
 phospho_nutri_ric$tx_pval <- deseq_nutri[["ric"]]$pvalue[match(phospho_nutri_ric$symbol, deseq_nutri[["ric"]]$symbol)]
 phospho_nutri_ric$tx_padj <- deseq_nutri[["ric"]]$padj[match(phospho_nutri_ric$symbol, deseq_nutri[["ric"]]$symbol)]
 
@@ -579,7 +579,7 @@ phospho_nutri_ric %>%
 
 ### Transcriptome (ΔRICTOR starved)
 
-```{r rictor_starved_volcano_plot, message = FALSE, warning = FALSE}
+```{r rictor_starved_tx_volcano_plot, message = FALSE, warning = FALSE}
 plot_volcano(deseq_starved[["ric"]],
                  pubmed_gene_stats,
                  sprintf("ΔRICTOR Transcriptome Differential Expression (starved, %s)", plt_suffix),
@@ -588,7 +588,7 @@ plot_volcano(deseq_starved[["ric"]],
 
 ### Phosphoproteome (ΔRICTOR starved)
 
-```{r rictor_starved_volcano_plot, message = FALSE, warning = FALSE}
+```{r rictor_starved_phospho_volcano_plot, message = FALSE, warning = FALSE}
 mtorc1_phospho_starved_genes <- phospho_starved_rap %>%
   arrange(padj) %>%
   head(cfg$volcano_num_sig) %>%
@@ -616,7 +616,7 @@ plot_volcano(phospho_starved_ric,
 Are there genes which were found to be differentially expressed in the ΔRICTOR transcriptome data,
 which also appear to encode proteins that are differentially phosphorylated?
 
-```{r tx_vs_phospho}
+```{r rictor_starved_tx_vs_phospho}
 phospho_starved_ric$tx_pval <- deseq_starved[["ric"]]$pvalue[match(phospho_starved_ric$symbol, deseq_starved[["ric"]]$symbol)]
 phospho_starved_ric$tx_padj <- deseq_starved[["ric"]]$padj[match(phospho_starved_ric$symbol, deseq_starved[["ric"]]$symbol)]
 
@@ -644,7 +644,7 @@ phospho_starved_ric %>%
 
 ### Transcriptome (ΔMEAK7 nutrient-fed)
 
-```{r meak7_nutri_volcano_plot, message = FALSE, warning = FALSE}
+```{r meak7_nutri_tx_volcano_plot, message = FALSE, warning = FALSE}
 plot_volcano(deseq_nutri[["meak7"]],
                  pubmed_gene_stats,
                  sprintf("ΔMEAK7 Transcriptome Differential Expression (nutrient-fed, %s)",
@@ -654,7 +654,7 @@ plot_volcano(deseq_nutri[["meak7"]],
 
 ### Phosphoproteome (ΔMEAK7 nutrient-fed)
 
-```{r meak7_nutri_volcano_plot, message = FALSE, warning = FALSE}
+```{r meak7_nutri_phospho_volcano_plot, message = FALSE, warning = FALSE}
 plot_volcano(phospho_nutri_meak7,
                  pubmed_gene_stats,
                  sprintf("ΔMEAK7 Phosphoproteome Differential Abundance (nutrient-fed, %s)",
@@ -668,7 +668,7 @@ plot_volcano(phospho_nutri_meak7,
 Are there genes which were found to be differentially expressed in the ΔMEAK7 transcriptome data,
 which also appear to encode proteins that are differentially phosphorylated?
 
-```{r tx_vs_phospho}
+```{r meak7_nutri_tx_vs_phospho}
 phospho_nutri_meak7$tx_pval <- deseq_nutri[["meak7"]]$pvalue[match(phospho_nutri_meak7$symbol, deseq_nutri[["meak7"]]$symbol)]
 phospho_nutri_meak7$tx_padj <- deseq_nutri[["meak7"]]$padj[match(phospho_nutri_meak7$symbol, deseq_nutri[["meak7"]]$symbol)]
 
@@ -696,7 +696,7 @@ phospho_nutri_meak7 %>%
 
 ### Transcriptome (ΔMEAK7 starved)
 
-```{r rictor_starved_volcano_plot, message = FALSE, warning = FALSE}
+```{r meak7_starved_tx_volcano_plot, message = FALSE, warning = FALSE}
 plot_volcano(deseq_starved[["meak7"]],
              pubmed_gene_stats,
              sprintf("ΔMEAK7 Transcriptome Differential Expression (starved, %s)", plt_suffix),
@@ -718,7 +718,7 @@ plot_volcano(phospho_starved_meak7,
 Are there genes which were found to be differentially expressed in the ΔMEAK7 transcriptome data,
 which also appear to encode proteins that are differentially phosphorylated?
 
-```{r tx_vs_phospho}
+```{r meak7_starved_tx_vs_phospho}
 phospho_starved_meak7$tx_pval <- deseq_starved[["meak7"]]$pvalue[match(phospho_starved_meak7$symbol, deseq_starved[["meak7"]]$symbol)]
 phospho_starved_meak7$tx_padj <- deseq_starved[["meak7"]]$padj[match(phospho_starved_meak7$symbol, deseq_starved[["meak7"]]$symbol)]
 

@@ -7,6 +7,9 @@ and phosphoproteomics analysis results:
 - `README-pubmed.Rmd` - modified version of main .Rmd including PubMed literature analysis & volcano
   plots.
 
+Run `just setup` and then `just summary` from the repository root to render all three PDFs
+with the locked R, Pandoc, and Tectonic environment.
+
 `README-pubmed.Rmd` takes the literature target as a render parameter (`mtor`, the default, or
 `hippo`):
 
