@@ -64,7 +64,6 @@ library(clusterProfiler)
 library(enrichplot)
 library(ggnewscale)
 library(tidyverse)
-library(xlsx)
 
 # plot opts
 knitr::opts_chunk$set(
@@ -325,26 +324,21 @@ write_tsv(mtorc1_starved_res@result, file.path(out_dir, "phosphoproteomics-gsea-
 write_tsv(mtorc2_starved_res@result, file.path(out_dir, "phosphoproteomics-gsea-results-starved_mtorc2.tsv"))
 write_tsv(mtorc3_starved_res@result, file.path(out_dir, "phosphoproteomics-gsea-results-starved_mtorc3.tsv"))
 
-# save combined xls file
+# save combined xlsx file: one sheet per comparison (nutrient-fed mTORC1 always, the others when
+# they have results)
 xlsx_outfile <- file.path(out_dir, "phosphoproteomics-gsea-results.xlsx")
 
-write.xlsx(mtorc1_nutri_res@result, file = xlsx_outfile, sheetName = "mTORC1-nutri")
+xlsx_sheets <- list(
+  "mTORC1-nutri" = mtorc1_nutri_res@result,
+  "mTORC1-starved" = mtorc1_starved_res@result,
+  "mTORC2-nutri" = mtorc2_nutri_res@result,
+  "mTORC2-starved" = mtorc2_starved_res@result,
+  "mTORC3-nutri" = mtorc3_nutri_res@result,
+  "mTORC3-starved" = mtorc3_starved_res@result
+)
+xlsx_sheets <- c(xlsx_sheets[1], Filter(function(x) nrow(x) > 0, xlsx_sheets[-1]))
 
-if (nrow(mtorc1_starved_res@result) > 0) {
-  write.xlsx(mtorc1_starved_res@result, file = xlsx_outfile, sheetName = "mTORC1-starved", append = TRUE)
-}
-if (nrow(mtorc2_nutri_res@result) > 0) {
-  write.xlsx(mtorc2_nutri_res@result, file = xlsx_outfile, sheetName = "mTORC2-nutri", append = TRUE)
-}
-if (nrow(mtorc2_starved_res@result) > 0) {
-  write.xlsx(mtorc2_starved_res@result, file = xlsx_outfile, sheetName = "mTORC2-starved", append = TRUE)
-}
-if (nrow(mtorc3_nutri_res@result) > 0) {
-  write.xlsx(mtorc3_nutri_res@result, file = xlsx_outfile, sheetName = "mTORC3-nutri", append = TRUE)
-}
-if (nrow(mtorc3_starved_res@result) > 0) {
-  write.xlsx(mtorc3_starved_res@result, file = xlsx_outfile, sheetName = "mTORC3-starved", append = TRUE)
-}
+openxlsx::write.xlsx(xlsx_sheets, file = xlsx_outfile, rowNames = TRUE, overwrite = TRUE)
 ```
 
 ## Session Info

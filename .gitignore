@@ -8,3 +8,4 @@ archive
 output
 config.yml
 pubmed/data
+.envs

@@ -38,6 +38,12 @@ relative to the version shared with co-authors in April 2023.
 - `tx/figures`: knockout vs. WT summary figures (volcano plots, heatmaps, Reactome enrichment) for
   nutrient-fed and starved cells.
 - `tx/downstream/config/config.example.yml`.
+- `tx/data-prep` QA: the pipeline now runs FastQC on the raw and trimmed reads (the rules existed but
+  were never requested), keeps the cutadapt and HISAT2 alignment summaries (previously discarded),
+  and collects them in a MultiQC report. MultiQC 1.14 is added to the pinned environment. In an output
+  directory from an earlier run, the new outputs make Snakemake redo trimming and alignment.
+- A top-level `justfile` that runs the analyses in pipeline order (`just setup`, then one recipe per
+  analysis, or `just all`), and `summary/render.R`, which renders the three summary PDFs.
 
 ### Changed
 
@@ -47,6 +53,8 @@ relative to the version shared with co-authors in April 2023.
   MD5 sum, and the phospho report prints the MD5 sums of its inputs.
 - `summary/README-pubmed.Rmd`: the literature target (mTOR or Hippo) is a render parameter
   (`pubmed_target`) instead of a constant edited in the source.
+- `phospho/`: the results workbook is written with `openxlsx` (as in the other reports) instead of
+  the Java-based `xlsx` package, with the same sheets and columns.
 
 ### Effect on results
 

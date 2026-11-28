@@ -1,8 +1,8 @@
 # tx/downstream pipeline output directory (contains "expr/raw/" and "deseq2/")
-rnaseq_dir: "/data/proj/mtorc3/rna-seq"
+rnaseq_dir: "/path/to/rna-seq"
 
 # directory to save figures and tables to
-output_dir: "/data/proj/mtorc3/figures/ko-vs-wt"
+output_dir: "/path/to/output"
 
 # differential expression thresholds (DESeq2 adjusted p-value & shrunken log2 fold change)
 max_padj: 0.01
