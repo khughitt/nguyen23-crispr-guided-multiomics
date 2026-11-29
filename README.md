@@ -73,6 +73,23 @@ cell lists the files to link under `pubmed/data/`. `just pubmed` alone runs the 
 
 Use `just summary-pubmed mtor` or `just summary-pubmed hippo` to render one literature PDF.
 
+### RNA-seq enrichment ranking
+
+The downstream DESeq2 tables retain the signed Wald statistic for the zero-effect null in
+`stat`; `log2FoldChange` and `lfcSE` remain ashr-shrunken effect estimates. GSEA ranks finite
+statistics for mapped symbols, keeping the highest-`baseMean` entry for duplicated symbols.
+The condition model uses `~ condition` after requiring at least 10 fragments in four libraries.
+The four libraries per condition are technical replicates, not independent biological replicates.
+
+Hallmark GSEA uses `functional_enrichment.random_seed` and a serial fgsea backend. The pinned
+DOSE 3.24.0 resets the caller's seed with `seed=TRUE` ([upstream issue 76](https://github.com/YuLab-SMU/DOSE/issues/76));
+the script therefore supplies the seed explicitly and uses `seed=FALSE`. Borderline adjusted
+P-values can still cross a threshold with another seed.
+
+Older DE tables lack `stat`. Regenerate them with `just downstream --forcerun deseq2` before
+using the new enrichment script; this also reruns dependent enrichment outputs. To preserve
+an earlier analysis, set a fresh `output_dir` in the configuration or pass it with `--config`.
+
 ### Updating an environment
 
 Change `env/env.yml` in the relevant analysis directory. From that directory, regenerate and
