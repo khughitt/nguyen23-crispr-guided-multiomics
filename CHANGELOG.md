@@ -66,12 +66,11 @@ relative to the version shared with co-authors in April 2023.
 
 - **Phosphosites against total protein:** a standalone check compared each phosphopeptide's
   knockout/vector ratio with its protein's ratio in the whole-proteome export of the same
-  nutrient condition, and re-applied BH within phosphopeptides. Effect on results: none
-  changed; the reported analysis stays unnormalised. 59% (fed) and 73% (starved) of
-  phosphopeptides have a protein ratio. Among significant sites that have one, the protein
-  moves with the site in 27-72% per contrast. CDCP1 and KIF1A were not measured at the
-  protein level. Proteome Discoverer's BH over all peptide groups is conservative:
-  re-adjusting within phosphopeptides loses no site and adds 0-40 at q < 0.01.
+  nutrient condition, and re-applied BH within phosphopeptides. Effect on results: none;
+  the reported analysis is unchanged and not normalised to protein. 59% (fed) and 73%
+  (starved) of phosphopeptide groups have a protein ratio. CDCP1 and KIF1A were not
+  measured at the protein level. Proteome Discoverer's BH over all peptide groups is
+  conservative: re-adjusting within phosphopeptides loses no site at q < 0.05 or q < 0.01.
 
 - **RNA-seq GSEA sensitivity:** compared Wald-statistic and shrunken-fold-change rankings
   on the adopted filtered condition model, with three paired random seeds and a production
