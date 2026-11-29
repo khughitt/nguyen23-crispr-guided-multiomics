@@ -35,6 +35,12 @@ relative to the version shared with co-authors in April 2023.
   - Points beyond the axis limits were silently dropped (e.g. CDCP1); they are now drawn as
     triangles at the limit.
   - Phospho Venn diagrams counted phosphosites rather than genes.
+  - The common-effect tables in both summary reports and the combined RNA-seq workbook sheets
+    now rank by the largest adjusted p-value across the three knockout contrasts. Pairwise
+    columns also use the larger adjusted p-value. Below a chosen threshold, every included
+    contrast is significant. With the adopted RNA-seq and phosphoproteomics inputs, 6 of the
+    top 50 nutrient-fed and 7 of the top 50 starved phosphosite rows are replaced. The top 50
+    RNA-seq genes in each condition have the same membership.
 - **Phospho and summary reports:** isoform accessions (e.g. `P09496-2`) were dropped because the
   UniProt mapping lists canonical accessions only; they now map through their canonical entry.
 - **PubMed summary report:** literature counts for the mTOR target were labelled "Hippo"; fixed a
