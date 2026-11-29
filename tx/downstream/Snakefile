@@ -70,6 +70,9 @@ rule batch_adj_count_figures:
         umap=os.path.join(config['output_dir'], "fig/batch-adjusted/batch-adjusted-counts-sample-umap.png"),
         pearson=os.path.join(config['output_dir'], "fig/batch-adjusted/batch-adjusted-counts-sample-heatmap-pearson.png"),
         spearman=os.path.join(config['output_dir'], "fig/batch-adjusted/batch-adjusted-counts-sample-heatmap-spearman.png")
+    params:
+        transform="none",
+        data_label="batch-adjusted residuals"
     script:
         "scripts/plot_samples.R"
 
@@ -83,6 +86,9 @@ rule raw_count_figures:
         umap=os.path.join(config['output_dir'], "fig/raw/raw-counts-sample-umap.png"),
         pearson=os.path.join(config['output_dir'], "fig/raw/raw-counts-sample-heatmap-pearson.png"),
         spearman=os.path.join(config['output_dir'], "fig/raw/raw-counts-sample-heatmap-spearman.png")
+    params:
+        transform="log2cpm",
+        data_label="log2-CPM"
     script:
         "scripts/plot_samples.R"
 

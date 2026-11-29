@@ -43,6 +43,23 @@ if ("library_sizes" %in% names(snakemake@output)) {
   ggsave(snakemake@output[["library_sizes"]], width=1080, height=1080, units='px', dpi=192)
 }
 
+# values used for the PCA, UMAP and heatmaps: raw counts are converted to log2-CPM so the plots
+# follow sample structure rather than library size and the most highly expressed genes; the
+# batch-adjusted residuals are used as they are
+transform <- snakemake@params[["transform"]]
+data_label <- snakemake@params[["data_label"]]
+
+if (transform == "log2cpm") {
+  # keep expressed genes only: with a prior count, unexpressed genes get log2-CPM values that vary
+  # with library size alone, and scaling would give that variation full weight
+  lib_sizes <- colSums(gene_expr)
+  groups <- interaction(sample_mdata$knockout, sample_mdata$nutrient)
+  keep <- edgeR::filterByExpr(gene_expr, group = groups, lib.size = lib_sizes)
+  gene_expr <- edgeR::cpm(gene_expr[keep, ], lib.size = lib_sizes, log = TRUE, prior.count = 1)
+} else if (transform != "none") {
+  stop(sprintf("unknown transform '%s' (expected 'log2cpm' or 'none')", transform))
+}
+
 # remove genes with zero variance (required for scaled PCA); a sum-based filter would be wrong for
 # the batch-adjusted data, whose values are residuals that can be negative
 gene_vars <- apply(gene_expr, 1, var)
@@ -68,7 +85,7 @@ ggplot(pca_dat, aes(x = PC1, y = PC2, color = knockout, shape = nutrient, label 
   geom_text(hjust = 0, vjust = 0, nudge_y = 0.05, nudge_x = 0.05, size = 6, show.legend = FALSE) + 
   scale_colour_manual(values = color_pal) +
   theme_bw() +
-  ggtitle("Sample PCA") +
+  ggtitle(sprintf("Sample PCA (%s)", data_label)) +
   xlab(sprintf("PC1 (%.2f%% variance)", var_explained[1])) +
   ylab(sprintf("PC2 (%.2f%% variance)", var_explained[2]))
 
@@ -91,7 +108,7 @@ ggplot(umap_dat, aes(x = UMAP1, y = UMAP2, color = knockout, shape = nutrient, l
   geom_text(hjust = 0, vjust = 0, nudge_y = 0.05, nudge_x = 0.05, size = 6, show.legend = FALSE) + 
   scale_colour_manual(values = color_pal) +
   theme_bw() +
-  ggtitle("Sample UMAP") +
+  ggtitle(sprintf("Sample UMAP (%s)", data_label)) +
   xlab("UMAP1") +
   ylab("UMAP2")
 
@@ -102,7 +119,7 @@ pearson_mat <- cor(gene_expr)
 
 aheatmap(pearson_mat,
          annRow = sample_mdata[, 1:2], annCol = sample_mdata[, 3],
-         color = viridis(100), main = "Sample Correlation Heatmap (Pearson)",
+         color = viridis(100), main = sprintf("Sample Correlation Heatmap (Pearson, %s)", data_label),
          filename=snakemake@output[["pearson"]])
 
 # Heatmap (spearman)
@@ -110,5 +127,5 @@ spearman_mat <- cor(gene_expr, method='spearman')
 
 aheatmap(spearman_mat,
          annRow = sample_mdata[, 1:2], annCol = sample_mdata[, 3],
-         color = viridis(100), main = "Sample Correlation Heatmap (Spearman)",
+         color = viridis(100), main = sprintf("Sample Correlation Heatmap (Spearman, %s)", data_label),
          filename=snakemake@output[["spearman"]])
