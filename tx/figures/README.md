@@ -44,3 +44,20 @@ $EDITOR config/config.yml
 Run `just figures` from the repository root.
 For each comparison, the output directory receives a figure (`<ko>_<nutrient>.pdf` and `.png`)
 and a workbook (`<ko>_<nutrient>.xlsx`) listing the DE genes and the full Reactome results.
+
+## Sample PCA (fig. S8A/B)
+
+`sample_pca.R` (also run by `just figures`, with the same config) plots the first two principal
+components of the RNA-Seq libraries in each nutrient condition separately: starved (A) and
+nutrient-fed (B), 16 libraries each (WT, ΔRPTOR, ΔRICTOR and ΔMEAK7, four technical replicates).
+
+- Genes: those passing the DESeq2 condition-model count filter, at least 10 counted fragments in
+  at least four of the 32 libraries, so the PCA uses the same genes as the DE contrasts.
+- Expression: DESeq2 `vst(blind = TRUE)` of the 16 libraries in the nutrient condition.
+- PCA: `prcomp` on all filtered genes, centred and not scaled. Axis labels give the share of
+  variance explained.
+- No adjustment for the replicate index: the libraries are same-day technical replicates of one
+  clone per genotype, so the index is not a batch. Points are labelled with it.
+
+Outputs go to `<output_dir>/sample-pca/`: `sample-pca.pdf` and `.png`, and `sample-pca-scores.tsv`
+with each library's PC1/PC2 scores and the variance explained.

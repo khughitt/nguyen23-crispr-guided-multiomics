@@ -82,6 +82,7 @@ summary-pubmed target: (_summary target)
 _summary *args:
     cd summary && {{pdf_env}} {{run}} "{{envs}}/summary" "{{envs}}/summary/bin/Rscript" render.R "$@"
 
-# 6. knockout vs. WT figures (tx/figures)
+# 6. knockout vs. WT figures and per-nutrient sample PCA (tx/figures)
 figures:
     cd tx/figures && {{run}} "{{envs}}/figures" env R_LIBS="{{figure_library}}" "{{envs}}/figures/bin/Rscript" ko_vs_wt_figures.R config/config.yml
+    cd tx/figures && {{run}} "{{envs}}/figures" "{{envs}}/figures/bin/Rscript" sample_pca.R config/config.yml

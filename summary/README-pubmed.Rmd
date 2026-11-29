@@ -229,7 +229,7 @@ deseq_starved <- list(
   "meak7" = read_tsv(file.path(deseq_dir, "condition_m7_starved_vs_v_starved.tsv"), show_col_types = FALSE)
 )
 
-# compute average p-values across each pair of contrasts as well as the average for all three
+# Take the maximum adjusted p-value across each pair and across all three contrasts.
 rap <- deseq_nutri[["rap"]] %>%
   select(ensgene, symbol, padj_rap = padj)
 
@@ -244,12 +244,12 @@ deseq_nutri[["combined"]] <- rap %>%
   inner_join(meak7, by = "ensgene") %>%
   na.omit() %>%
   mutate(
-    padj_rap_ric = (padj_rap + padj_ric) / 2,
-    padj_rap_meak7 = (padj_rap + padj_meak7) / 2,
-    padj_ric_meak7 = (padj_ric + padj_meak7) / 2,
-    padj_all = (padj_rap + padj_ric + padj_meak7) / 3
+    padj_max_rap_ric = pmax(padj_rap, padj_ric),
+    padj_max_rap_meak7 = pmax(padj_rap, padj_meak7),
+    padj_max_ric_meak7 = pmax(padj_ric, padj_meak7),
+    padj_max_all = pmax(padj_rap, padj_ric, padj_meak7)
   ) %>%
-  arrange(padj_all)
+  arrange(padj_max_all)
 
 # same thing, but for the starved data
 rap <- deseq_starved[["rap"]] %>%
@@ -266,12 +266,12 @@ deseq_starved[["combined"]] <- rap %>%
   inner_join(meak7, by = "ensgene") %>%
   na.omit() %>%
   mutate(
-    padj_rap_ric = (padj_rap + padj_ric) / 2,
-    padj_rap_meak7 = (padj_rap + padj_meak7) / 2,
-    padj_ric_meak7 = (padj_ric + padj_meak7) / 2,
-    padj_all = (padj_rap + padj_ric + padj_meak7) / 3
+    padj_max_rap_ric = pmax(padj_rap, padj_ric),
+    padj_max_rap_meak7 = pmax(padj_rap, padj_meak7),
+    padj_max_ric_meak7 = pmax(padj_ric, padj_meak7),
+    padj_max_all = pmax(padj_rap, padj_ric, padj_meak7)
   ) %>%
-  arrange(padj_all)
+  arrange(padj_max_all)
 ```
 
 ```{r load_phospho_nutri_data}
@@ -306,13 +306,13 @@ table(phospho_mask)
 
 phospho_nutri <- phospho_nutri[phospho_mask, ]
 
-# add pairwise and three-way average p-values
+# Missing adjusted p-values leave the corresponding maximum undefined.
 phospho_nutri <- phospho_nutri %>%
   mutate(
-    padj_rap_ric = (rap_padj + ric_padj) / 2,
-    padj_rap_meak7 = (rap_padj + meak7_padj) / 2,
-    padj_ric_meak7 = (ric_padj + meak7_padj) / 2,
-    padj_all = (rap_padj + ric_padj + meak7_padj) / 3
+    padj_max_rap_ric = pmax(rap_padj, ric_padj),
+    padj_max_rap_meak7 = pmax(rap_padj, meak7_padj),
+    padj_max_ric_meak7 = pmax(ric_padj, meak7_padj),
+    padj_max_all = pmax(rap_padj, ric_padj, meak7_padj)
   )
 
 dim(phospho_nutri)
@@ -354,13 +354,13 @@ table(phospho_mask)
 
 phospho_starved <- phospho_starved[phospho_mask, ]
 
-# add pairwise and three-way average p-values
+# Missing adjusted p-values leave the corresponding maximum undefined.
 phospho_starved <- phospho_starved %>%
   mutate(
-    padj_rap_ric = (rap_padj + ric_padj) / 2,
-    padj_rap_meak7 = (rap_padj + meak7_padj) / 2,
-    padj_ric_meak7 = (ric_padj + meak7_padj) / 2,
-    padj_all = (rap_padj + ric_padj + meak7_padj) / 3
+    padj_max_rap_ric = pmax(rap_padj, ric_padj),
+    padj_max_rap_meak7 = pmax(rap_padj, meak7_padj),
+    padj_max_ric_meak7 = pmax(ric_padj, meak7_padj),
+    padj_max_all = pmax(rap_padj, ric_padj, meak7_padj)
   )
 
 dim(phospho_starved)
@@ -745,6 +745,11 @@ phospho_starved_meak7 %>%
 
 ## Commonly affected genes
 
+Tables are ordered by `padj_max_all`, the maximum adjusted p-value across all three knockout
+contrasts. The pairwise `padj_max_*` columns take the maximum across the two named contrasts.
+A value below a given threshold means the gene is significant in every included contrast at
+that level.
+
 Nutrient-fed:
 
 ```{r tx_nutri_common_genes}
@@ -761,11 +766,16 @@ deseq_starved[["combined"]] %>%
 
 ## Commonly affected phosphorylation sites
 
+Tables are ordered by `padj_max_all`, the maximum adjusted p-value across all three knockout
+contrasts. The pairwise `padj_max_*` columns take the maximum across the two named contrasts.
+A value below a given threshold means the site is significant in every included contrast at
+that level.
+
 Nutrient-fed:
 
 ```{r phospho_nutri_common_genes}
 phospho_nutri %>%
-  arrange(padj_all) %>%
+  arrange(padj_max_all) %>%
   head(cfg$table_max_rows) %>%
   kable(digits = 3)
 ```
@@ -774,7 +784,7 @@ Starved:
 
 ```{r phospho_starved_common_genes}
 phospho_starved %>%
-  arrange(padj_all) %>%
+  arrange(padj_max_all) %>%
   head(cfg$table_max_rows) %>%
   kable(digits = 3)
 ```

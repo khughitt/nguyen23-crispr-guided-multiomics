@@ -52,11 +52,14 @@ for (i in 1:ncol(ko_contrasts)) {
   print(sprintf("Computing shrunken LFC for %s vs. %s...", cond2, cond1))
 
   # pos foldchange: cond2 > cond1, matching the "knockout_<cond2>_vs_<cond1>" output name below
-  res <- lfcShrink(dds, contrast = c("knockout", cond2, cond1), type = "ashr") %>%
+  wald <- results(dds, contrast = c("knockout", cond2, cond1))
+  res <- lfcShrink(dds, contrast = c("knockout", cond2, cond1), res = wald, type = "ashr") %>%
     as.data.frame() %>%
     rownames_to_column("ensgene")
 
   res <- cbind(ensgene = res[, 1], symbol = gene_symbols, res[, 2:ncol(res)])
+  # Keep the zero-null Wald statistic for GSEA; effects remain ashr-shrunken.
+  res$stat <- wald$stat
 
   num_sig05 <- c(num_sig05, sum(res$padj < 0.05, na.rm = TRUE))
   num_sig01 <- c(num_sig01, sum(res$padj < 0.01, na.rm = TRUE))
@@ -69,11 +72,13 @@ for (i in 1:ncol(ko_contrasts)) {
 }
 
 # starved vs. nutrient rich
-res <- lfcShrink(dds, coef = "nutrient_nutri_vs_starved", type = "ashr") %>%
+wald <- results(dds, name = "nutrient_nutri_vs_starved")
+res <- lfcShrink(dds, coef = "nutrient_nutri_vs_starved", res = wald, type = "ashr") %>%
   as.data.frame() %>%
   rownames_to_column("ensgene")
 
 res <- cbind(ensgene = res[, 1], symbol = gene_symbols, res[, 2:ncol(res)])
+res$stat <- wald$stat
 
 num_sig05 <- c(num_sig05, sum(res$padj < 0.05, na.rm = TRUE))
 num_sig01 <- c(num_sig01, sum(res$padj < 0.01, na.rm = TRUE))
@@ -115,12 +120,13 @@ for (contrast in contrasts2) {
   cond1 <- parts[1]
   cond2 <- parts[2]
 
-  # res2 <- lfcShrink(dds2, coef = contrast, type = "ashr") %>%
-  res2 <- lfcShrink(dds2, contrast=c("condition", cond1, cond2), type = "ashr") %>%
+  wald <- results(dds2, contrast = c("condition", cond1, cond2))
+  res2 <- lfcShrink(dds2, contrast = c("condition", cond1, cond2), res = wald, type = "ashr") %>%
     as.data.frame() %>%
     rownames_to_column("ensgene")
 
   res2 <- cbind(ensgene = res2[, 1], symbol = gene_symbols[condition_genes], res2[, 2:ncol(res2)])
+  res2$stat <- wald$stat
 
   num_sig05 <- c(num_sig05, sum(res2$padj < 0.05, na.rm = TRUE))
   num_sig01 <- c(num_sig01, sum(res2$padj < 0.01, na.rm = TRUE))

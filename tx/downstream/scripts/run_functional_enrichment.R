@@ -17,28 +17,34 @@ gene_sets <- stack(gene_sets) %>%
 # load deseq2 results
 deseq2_res <- read_tsv(snakemake@input[[1]], col_types = cols())
 
-# genes which could not be mapped to symbols, or which have no fold change estimate (all-zero
-# counts), cannot be ranked
+# Older exports lack the zero-null statistic; regenerate them with run_deseq2.R.
+if (!"stat" %in% names(deseq2_res)) {
+  stop("DESeq2 input lacks stat; rerun the deseq2 rule before GSEA.")
+}
+
+# Genes without a symbol or a finite Wald statistic cannot be ranked.
 deseq2_res <- deseq2_res %>%
-  filter(!is.na(symbol) & !is.na(log2FoldChange))
+  filter(!is.na(symbol), symbol != "", is.finite(stat))
 
 # collapse multiple entries mapping to the same gene symbol (mostly non-coding RNA genes such as
-# SNORDs and Y_RNA) by keeping the most highly expressed one; averaging would mix well-measured
-# fold changes with near-zero shrunken estimates from barely expressed duplicates
+# SNORDs and Y_RNA) by keeping the most highly expressed one
 deseq2_res <- deseq2_res %>%
   group_by(symbol) %>%
   slice_max(baseMean, n = 1, with_ties = FALSE) %>%
   ungroup() %>%
-  arrange(-log2FoldChange)
+  arrange(-stat)
 
 # GSEA
-gene_scores <- setNames(deseq2_res$log2FoldChange, deseq2_res$symbol)
+gene_scores <- setNames(deseq2_res$stat, deseq2_res$symbol)
 
+# DOSE 3.24.0 seed=TRUE resets the caller seed (DOSE issue #76). Use an explicit
+# serial RNG stream so the configured seed is effective in the pinned environment.
 set.seed(cfg$random_seed)
 
 gsea_res <- GSEA(gene_scores,
                  TERM2GENE = gene_sets,
-                 seed = TRUE,
+                 seed = FALSE,
+                 BPPARAM = BiocParallel::SerialParam(RNGseed = cfg$random_seed),
                  pvalueCutoff = cfg$min_padj,
                  nPermSimple = cfg$nperm)
 
