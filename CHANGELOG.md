@@ -33,6 +33,16 @@ relative to the version shared with co-authors in April 2023.
   UniProt mapping lists canonical accessions only; they now map through their canonical entry.
 - **PubMed summary report:** literature counts for the mTOR target were labelled "Hippo"; fixed a
   duplicate chunk label, the isoform lookup and dropped out-of-range points.
+- **PubMed summary report, literature enrichment:** random gene sets were drawn from all GRCh38
+  protein-coding symbols (annotables, with duplicates and empty strings) and only their mean was
+  shown. They are now drawn from the genes each experiment measured (a symbol and a computed
+  adjusted p-value, de-duplicated; not restricted to protein-coding, like the significant sets),
+  and the report gives the null 2.5-97.5% range, a one-sided empirical p-value per contrast and
+  a BH adjustment over the 12 contrasts. Corpus (PubTator Central 2022-05-23) and metric (summed
+  article counts) are unchanged. Effect: against measured genes, the mTOR phospho enrichment holds
+  only for nutrient-fed ΔRICTOR (p = 0.010) and starved ΔMEAK7 (p = 0.023); nutrient-fed ΔRPTOR
+  is p = 0.112, and none of the Hippo phospho contrasts is enriched (p >= 0.21). Transcriptome
+  contrasts remain enriched for both targets (p <= 0.041; BH <= 0.08).
 
 ### Added
 

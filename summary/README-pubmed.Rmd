@@ -25,7 +25,6 @@ Modified version of `README.Rmd` for depicting results related to the PubMed ana
 ## Setup
 
 ```{r load_libraries, message = FALSE}
-library(annotables)
 library(tidyverse)
 library(yaml)
 library(RColorBrewer)
@@ -894,111 +893,117 @@ txt <- c(
 cat(paste0(txt, collapse = ""))
 ```
 
-Next, to get a feeling for how strong the Hippo/mTOR literature associations are, for each of the
-knockout result sets, a similar number of randomly selected protein coding genes are chosen, and the
-number of genes co-mentioned alongside of mTOR/Hippo are recorded. 
+Next, to get a feeling for how strong the Hippo/mTOR literature associations are, each set of
+significant genes is compared with random gene sets of the same size drawn from the genes measured
+in that experiment: the genes whose adjusted p-value was computed (DESeq2 genes that passed
+independent filtering, or genes with at least one tested phosphorylation site), with a gene symbol,
+de-duplicated. Each knockout set is a subset of its own background, so a random set is one the
+experiment could have returned. The background is not restricted to protein-coding genes, since the
+significant sets are not either; both use the same universe.
 
-This is then repeated multiple times, and the average of the result is plotted side-by-side with the
-actual observed literature co-occurrence counts.
-
-Although a number of permutations are performed in order to get a reasonable estimate of the
-average, this is still ultimately just intended as an imperfect qualitative assessment of possible
-enrichment.
+The statistic is the summed number of mTOR/Hippo co-mentioning articles over the genes in a set
+(genes absent from the PubTator table count zero). The null distribution of that sum over 1000
+random sets gives its mean, the 2.5-97.5% range, and a one-sided empirical p-value,
+(1 + #{null >= observed}) / (1 + 1000). The p-values are not corrected across the 12 comparisons;
+`p_bh` gives the Benjamini-Hochberg adjustment over them.
 
 ```{r lit_permutation_enrichment}
-# list of inferred significant genes associated with each experiment
-sig_genes_list <- list(
-  "Phosphoproteome (ΔRPTOR nutri)" = phospho_nutri_rap_sig,
-  "Phosphoproteome (ΔRICTOR nutri)" = phospho_nutri_ric_sig,
-  "Phosphoproteome (ΔMEAK7 nutri)" = phospho_nutri_meak7_sig,
-  "Phosphoproteome (ΔRPTOR starved)" = phospho_starved_rap_sig,
-  "Phosphoproteome (ΔRICTOR starved)" = phospho_starved_ric_sig,
-  "Phosphoproteome (ΔMEAK7 starved)" = phospho_starved_meak7_sig,
-  "Transcriptome (ΔRPTOR nutri)" = tx_nutri_rap_sig,
-  "Transcriptome (ΔRICTOR nutri)" = tx_nutri_ric_sig,
-  "Transcriptome (ΔMEAK7 nutri)" = tx_nutri_meak7_sig,
-  "Transcriptome (ΔRPTOR starved)" = tx_starved_rap_sig,
-  "Transcriptome (ΔRICTOR starved)" = tx_starved_ric_sig,
-  "Transcriptome (ΔMEAK7 starved)" = tx_starved_meak7_sig
+# genes each experiment measured and could have called significant: a symbol and a non-missing
+# adjusted p-value, de-duplicated
+tested_genes <- function(dat) {
+  dat %>%
+    filter(!is.na(symbol), symbol != "", !is.na(padj)) %>%
+    pull(symbol) %>%
+    unique()
+}
+
+# significant genes and the background each is drawn from, per experiment
+lit_sets <- list(
+  "Phosphoproteome (ΔRPTOR nutri)" = list(sig = phospho_nutri_rap_sig, background = tested_genes(phospho_nutri_rap)),
+  "Phosphoproteome (ΔRICTOR nutri)" = list(sig = phospho_nutri_ric_sig, background = tested_genes(phospho_nutri_ric)),
+  "Phosphoproteome (ΔMEAK7 nutri)" = list(sig = phospho_nutri_meak7_sig, background = tested_genes(phospho_nutri_meak7)),
+  "Phosphoproteome (ΔRPTOR starved)" = list(sig = phospho_starved_rap_sig, background = tested_genes(phospho_starved_rap)),
+  "Phosphoproteome (ΔRICTOR starved)" = list(sig = phospho_starved_ric_sig, background = tested_genes(phospho_starved_ric)),
+  "Phosphoproteome (ΔMEAK7 starved)" = list(sig = phospho_starved_meak7_sig, background = tested_genes(phospho_starved_meak7)),
+  "Transcriptome (ΔRPTOR nutri)" = list(sig = tx_nutri_rap_sig, background = tested_genes(deseq_nutri[["rap"]])),
+  "Transcriptome (ΔRICTOR nutri)" = list(sig = tx_nutri_ric_sig, background = tested_genes(deseq_nutri[["ric"]])),
+  "Transcriptome (ΔMEAK7 nutri)" = list(sig = tx_nutri_meak7_sig, background = tested_genes(deseq_nutri[["meak7"]])),
+  "Transcriptome (ΔRPTOR starved)" = list(sig = tx_starved_rap_sig, background = tested_genes(deseq_starved[["rap"]])),
+  "Transcriptome (ΔRICTOR starved)" = list(sig = tx_starved_ric_sig, background = tested_genes(deseq_starved[["ric"]])),
+  "Transcriptome (ΔMEAK7 starved)" = list(sig = tx_starved_meak7_sig, background = tested_genes(deseq_starved[["meak7"]]))
 )
 
-# sample from all protein-coding genes in GRCh38
-protein_coding_genes <- grch38 %>%
-  filter(biotype == "protein_coding") %>%
-  pull(symbol)
+# permutation test of the summed article count of a significant set against same-size random sets
+# drawn from the experiment's background
+lit_permute_test <- function(sig_genes, background, pubmed_gene_stats, num_iter = 1000) {
+  sig_genes <- setdiff(unique(sig_genes), "")
+  stopifnot(all(sig_genes %in% background))
 
+  article_counts <- pubmed_gene_stats$num_articles_query[match(background, pubmed_gene_stats$symbol)]
+  article_counts[is.na(article_counts)] <- 0
 
-# function to perform permutation test
-lit_permute_test <- function(sig_genes, protein_coding_genes, pubmed_gene_stats, num_iter = 1000) {
-  num_genes <- length(sig_genes)
+  observed <- sum(article_counts[background %in% sig_genes])
+  null <- replicate(num_iter, sum(sample(article_counts, length(sig_genes))))
 
-  # vector to keep track to counts for each permutation iteration
-  random_totals <- c()
-
-  for (i in seq_len(num_iter)) {
-    random_genes <- sample(protein_coding_genes, num_genes)
-
-    # get the total number of mTOR/Hippo associated articles for the target gene set
-    random_num_articles <- pubmed_gene_stats %>%
-      filter(symbol %in% random_genes) %>%
-      pull(num_articles_query) %>%
-      sum()
-
-    random_totals <- c(random_totals, random_num_articles)
-  }
-
-  return(mean(random_totals))
+  tibble(
+    num_sig = length(sig_genes),
+    num_background = length(background),
+    observed = observed,
+    null_mean = mean(null),
+    null_sd = sd(null),
+    null_q025 = unname(quantile(null, 0.025)),
+    null_q975 = unname(quantile(null, 0.975)),
+    p = (1 + sum(null >= observed)) / (1 + num_iter)
+  )
 }
 
 set.seed(1)
 
-random_counts <- c()
-obs_counts <- c()
+lit_enrichment <- map(lit_sets, \(x) lit_permute_test(x$sig, x$background, pubmed_gene_stats)) %>%
+  bind_rows(.id = "experiment") %>%
+  mutate(
+    p_bh = p.adjust(p, method = "BH"),
+    data_type = sub(" .*", "", experiment),
+    knockout = factor(sub("^.*Δ(\\w+) .*$", "\\1", experiment), levels = c("RPTOR", "RICTOR", "MEAK7")),
+    nutrient = sub("^.* (\\w+)\\)$", "\\1", experiment)
+  )
 
-for (expt in names(sig_genes_list)) {
-  random_count <- lit_permute_test(sig_genes_list[[expt]], protein_coding_genes, pubmed_gene_stats)
-  random_counts <- c(random_counts, random_count)
+write_tsv(lit_enrichment, file.path(cfg$output_dir, sprintf("lit-enrichment-%s.tsv", PUBMED_TARGET)))
 
-  obs_count <- pubmed_gene_stats %>%
-      filter(symbol %in% sig_genes_list[[expt]]) %>%
-      pull(num_articles_query) %>%
-      sum()
-  obs_counts <- c(obs_counts, obs_count)
-}
+lit_enrichment %>%
+  select(experiment, num_sig, num_background, observed, null_mean, null_q025, null_q975, p, p_bh) %>%
+  kable(col.names = c("experiment", "sig.", "bg.", "observed", "null mean", "null 2.5%",
+                      "null 97.5%", "p", "p (BH)"),
+        digits = c(0, 0, 0, 0, 0, 0, 0, 3, 3))
 ```
 
 ```{r lit_permutation_enrichment_fig}
-permute_df <- tibble(
-  experiment = names(sig_genes_list),
-  random = random_counts,
-  observed = obs_counts,
-  data_type = c(rep("Phosphoproteome", 6), rep("Transcriptome", 6)),
-  knockout = rep(c("RPTOR", "RICTOR", "MEAK7"), 4),
-  nutrient = rep(c(rep("nutri", 3), rep("starved", 3)), 2)
-)
+plot_lit_enrichment <- function(dat, data_type) {
+  bars <- dat %>%
+    select(knockout, nutrient, observed, random = null_mean) %>%
+    pivot_longer(c("random", "observed"), names_to = "target", values_to = "num_articles")
 
-permute_df <- permute_df %>%
-  pivot_longer(c("random", "observed"), names_to = "target", values_to = "num_articles")
+  ranges <- dat %>%
+    transmute(knockout, nutrient, target = "random", lo = null_q025, hi = null_q975)
 
-permute_phospho <- permute_df %>%
-  filter(data_type == "Phosphoproteome")
+  labels <- dat %>%
+    transmute(knockout, nutrient, label = sprintf("p = %.3f", p))
 
-permute_tx <- permute_df %>%
-  filter(data_type == "Transcriptome")
+  ggplot(bars, aes(x = target, y = num_articles)) +
+    geom_col() +
+    geom_errorbar(data = ranges, aes(x = target, ymin = lo, ymax = hi), width = 0.3,
+                  inherit.aes = FALSE) +
+    geom_text(data = labels, aes(label = label), x = Inf, y = Inf, hjust = 1.1, vjust = 1.3,
+              size = 3, inherit.aes = FALSE) +
+    facet_grid(vars(knockout), vars(nutrient)) +
+    ggtitle(sprintf("%s literature enrichment (%s)", plt_suffix, data_type)) +
+    xlab("") +
+    ylab(sprintf("# %s associated articles", plt_suffix)) +
+    labs(caption = "random: mean of 1000 same-size sets from the measured genes; bars: 2.5-97.5%")
+}
 
-ggplot(permute_phospho, aes(x = target, y = num_articles)) +
-  geom_bar(stat = "identity", position = "dodge") +
-  facet_grid(vars(knockout), vars(nutrient)) +
-  ggtitle(sprintf("%s literature enrichment (Phosphoproteome)", plt_suffix)) +
-  xlab("") +
-  ylab(sprintf("# %s associated articles", plt_suffix))
-
-ggplot(permute_tx, aes(x = target, y = num_articles)) +
-  geom_bar(stat = "identity", position = "dodge") +
-  facet_grid(vars(knockout), vars(nutrient)) +
-  ggtitle(sprintf("%s literature enrichment (Transcriptome)", plt_suffix)) +
-  xlab("") +
-  ylab(sprintf("# %s associated articles", plt_suffix))
+plot_lit_enrichment(filter(lit_enrichment, data_type == "Phosphoproteome"), "Phosphoproteome")
+plot_lit_enrichment(filter(lit_enrichment, data_type == "Transcriptome"), "Transcriptome")
 ```
 
 # Session Info
