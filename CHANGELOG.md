@@ -58,6 +58,9 @@ relative to the version shared with co-authors in April 2023.
 
 ### Added
 
+- A standalone Fig. S6 sensitivity analysis compares phosphoproteome Hallmark calls across
+  20 random seeds, three phosphopeptide-to-gene collapse methods, and two GSEA settings.
+
 - **RNA-seq GSEA sensitivity:** compared Wald-statistic and shrunken-fold-change rankings
   on the adopted filtered condition model, with three paired random seeds and a production
   seed control; this comparison informed the Wald ranking adopted below.
@@ -128,6 +131,12 @@ relative to the version shared with co-authors in April 2023.
   the Java-based `xlsx` package, with the same sheets and columns.
 
 ### Effect on results
+
+- **Phosphoproteome Fig. S6 sensitivity:** nutrient-fed RPTOR MTORC1 signaling was the only
+  Hallmark call with adjusted P < 0.05 in all 20 seeds under each of three site-to-gene
+  collapse methods. Seven of the 14 entries shown in v18 never reached adjusted P < 0.15
+  across the four tested variants. A SIGNOR lookup covered 103 of 2,558 localized quantified
+  sites in nutrient-fed cells and 81 of 3,168 in starved cells.
 
 - **GSEA ranking comparison:** Wald supports 37 of 44 assessed draft claims versus 36
   with shrunken fold changes in all three tested seeds, gaining starved MEAK7 mitotic-spindle
