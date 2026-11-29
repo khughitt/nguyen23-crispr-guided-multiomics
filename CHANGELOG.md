@@ -94,7 +94,8 @@ relative to the version shared with co-authors in April 2023.
 - **RNA-seq GSEA:** rank by the signed, zero-null Wald statistic retained from DESeq2 before
   ashr shrinkage. Shrunken fold changes and DE p-values remain unchanged. Use the configured
   random seed explicitly with serial fgsea execution, avoiding the seed reset in pinned DOSE
-  3.24.0. Older DE exports must be regenerated to supply `stat`.
+  3.24.0. Older DE exports must be regenerated to supply `stat`; the summary report selects
+  its established effect columns to keep the new ranking field out of its tables and workbook.
 
 - **DESeq2:** the `condition_*` contrasts fit `~ condition` and require at least 10 counted
   fragments in at least four libraries before fitting. The four libraries per condition are

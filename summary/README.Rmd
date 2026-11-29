@@ -267,6 +267,12 @@ deseq_starved <- list(
   "meak7" = read_tsv(file.path(deseq_dir, "condition_m7_starved_vs_v_starved.tsv"), show_col_types = FALSE)
 )
 
+# Keep the GSEA ranking statistic out of effect tables and the summary workbook.
+deseq_nutri <- lapply(deseq_nutri, select,
+                     ensgene, symbol, baseMean, log2FoldChange, lfcSE, pvalue, padj)
+deseq_starved <- lapply(deseq_starved, select,
+                       ensgene, symbol, baseMean, log2FoldChange, lfcSE, pvalue, padj)
+
 # compute average p-values across each pair of contrasts as well as the average for all three
 rap <- deseq_nutri[["rap"]] %>%
   select(ensgene, symbol, padj_rap = padj)
