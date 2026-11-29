@@ -111,7 +111,7 @@ The checksums identify the expected files.
 | --- | --- | --- | --- |
 | GRCh38 HISAT2 index (refgenie) | 2020 | `tx/data-prep` | refgenie digest `2230c535660fb4774114bfa966a62f823fdb6d21acf138d4` |
 | Ensembl GTF | 105 | `tx/data-prep` (counting), `tx/downstream` | `Homo_sapiens.GRCh38.105.gtf` (`1a4fd193e6f0de21381247bc0196d74d`) |
-| Gene symbols for Ensembl ids | annotables 0.2.0 | `tx/downstream` (DESeq2 tables), `summary/` | pinned in `tx/downstream/env/env.yml` |
+| Gene symbols for Ensembl ids | annotables 0.2.0 | `tx/downstream` (DESeq2 tables) | pinned in `tx/downstream/env/env.yml` |
 | UniProt ID mapping | 2022_10 | `phospho/`, `summary/` | `HUMAN_9606_idmapping.dat.gz` (`759556278cc3067ecaf006801eb066c9`) |
 | MSigDB Hallmark gene sets | 2023.1 | `tx/downstream`, `phospho/` | `h.all.v2023.1.Hs.symbols.gmt` (`66826fff32bd438f655034e49648a6c5`) |
 | Reactome pathways | release 98 (2026-11-22) | `tx/figures` | `ReactomePathways.gmt` (`5c80cf46ea1b3481c030e1c16010b848`) |
