@@ -58,6 +58,11 @@ relative to the version shared with co-authors in April 2023.
 
 ### Added
 
+- **RNA-seq sample PCA (fig. S8A/B):** `tx/figures/sample_pca.R` plots one PCA per nutrient condition
+  (16 libraries each) from the corrected counts. It uses the DE count filter, DESeq2 `vst(blind = TRUE)`
+  and an unscaled PCA, with no replicate-index adjustment. The v18 panels have no recorded source;
+  these replace them with a reproducible recipe. Effect on results: figure only; no DE or GSEA output changes.
+
 - **RNA-seq sample labels.** Checked all 32 libraries against clone and nutrient expression profiles
   and refit the 11 condition contrasts after omitting each of 12 libraries in turn.
 
