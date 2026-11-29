@@ -80,9 +80,10 @@ relative to the version shared with co-authors in April 2023.
   0.037 → 0.052), not for nutrient-fed ΔRPTOR (0.198 → 0.178), and no Hippo phospho contrast is
   enriched (p >= 0.21 in both). Four transcriptome contrasts weaken: mTOR ΔRICTOR nutrient-fed
   (0.006 → 0.076) and starved (0.016 → 0.044), Hippo ΔMEAK7 nutrient-fed (0.012 → 0.040) and
-  ΔRPTOR starved (0.007 → 0.065); the other eight stay at p <= 0.003. The 2026 gene symbols no
-  longer match 342 transcriptome and 22 phospho symbols the assays use (for example MT-CO2, now
-  COX2, and BMT2, now SAMTOR); those genes count zero articles, 0.2% of the matched counts.
+  ΔRPTOR starved (0.007 → 0.065); Hippo ΔRICTOR starved strengthens (0.038 → 0.025), and the other
+  seven stay at p <= 0.003. The 2026 table renames 189 transcriptome and 21 phospho genes the assays
+  name by their older symbols (for example MT-CO2, now COX2, and BMT2, now SAMTOR); those genes
+  count zero articles, 0.2% of the matched counts.
 
 ### Changed
 

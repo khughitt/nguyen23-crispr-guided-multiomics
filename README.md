@@ -41,7 +41,7 @@ order (`just` lists them):
 | 2 | `just downstream` | `tx/downstream` | step 1 alignments | `.envs/linux-64/downstream` |
 | 3 | `just phospho` | `phospho` | `data/phospho-peptides-*.tsv` | `.envs/linux-64/phospho` |
 | 4 | `just pubmed` | `pubmed` | PubMed and PubTator files linked under `pubmed/data/` | `.envs/linux-64/pubmed` |
-| 5 | `just summary` | `summary` | step 2 results, `data/phospho-peptides-*.tsv`, `data/pubmed/` | `.envs/linux-64/summary` |
+| 5 | `just summary` | `summary` | step 2 results, `data/phospho-peptides-*.tsv`, `data_dirs.pubmed` (default `data/pubmed/`) | `.envs/linux-64/summary` |
 | 6 | `just figures` | `tx/figures` | step 2 results | `.envs/linux-64/figures` |
 
 `just all` runs every step. First:
