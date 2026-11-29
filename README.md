@@ -59,15 +59,17 @@ order (`just` lists them):
    the files linked under `pubmed/data/`.
 
 The Snakemake recipes pass extra arguments to Snakemake (`just data-prep -n` for a dry run) and run
-`JOBS` jobs in parallel (default 4). The summary reports read the PubMed results released with the
-paper (`data/pubmed/`), not the output of step 4; copy `pubmed/output/*_article_gene_stats.csv`
-there to use a new run.
+`JOBS` jobs in parallel (default 4). The summary reports read the PubMed results named by
+`data_dirs.pubmed` in `summary/config/config.yml`: the results released with the paper
+(`data/pubmed/`), or a run of step 4 (`pubmed/output/<corpus>/`).
 
 `just pubtator3` builds the human gene × article table for the refreshed literature analysis from
 the PubTator3 2026-03-17 snapshot. It checks the raw files against their sha256 manifests and
 records its filter rules and the rows each removed in `filter_summary.json`; see
-`pubmed/pubtator3/filter_genes.py` and its pinned config `pubmed/pubtator3/2026-03-17.toml`. The
-notebook does not read this table yet.
+`pubmed/pubtator3/filter_genes.py` and its pinned config `pubmed/pubtator3/2026-03-17.toml`.
+`just pubmed 2026-03-17` runs the notebook on it and on the matching PubMed text, which the
+[lit-explore pubmed pipeline](https://github.com/lit-explore/pubmed) builds (commit 892bedb); the notebook's first
+cell lists the files to link under `pubmed/data/`. `just pubmed` alone runs the 2022 corpus.
 
 Use `just summary-pubmed mtor` or `just summary-pubmed hippo` to render one literature PDF.
 

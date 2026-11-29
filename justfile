@@ -65,9 +65,9 @@ downstream *args:
 phospho:
     cd phospho && {{pdf_env}} {{run}} "{{envs}}/phospho" "{{envs}}/phospho/bin/Rscript" -e 'options(tinytex.engine_args = c("--bundle", Sys.getenv("MTORC3_TEX_BUNDLE")))' -e 'rmarkdown::render("phosphoproteomics.Rmd", "pdf_document", output_options = list(latex_engine = "tectonic"), output_dir = "output")'
 
-# 4. PubMed mTOR/Hippo co-occurrence notebook (pubmed/output/)
-pubmed:
-    cd pubmed && JUPYTER_PATH="{{envs}}/pubmed/share/jupyter" {{run}} "{{envs}}/pubmed" "{{envs}}/pubmed/bin/python" -m nbconvert --to notebook --execute --ExecutePreprocessor.kernel_name=python3 --output-dir output pubmed-hippo-mtor-co-occurrence.ipynb
+# 4. PubMed mTOR/Hippo co-occurrence notebook (pubmed/output/<corpus>/; 2022 or 2026-03-17)
+pubmed corpus="2022":
+    cd pubmed && PUBMED_CORPUS="{{corpus}}" JUPYTER_PATH="{{envs}}/pubmed/share/jupyter" {{run}} "{{envs}}/pubmed" "{{envs}}/pubmed/bin/python" -m nbconvert --to notebook --execute --ExecutePreprocessor.kernel_name=python3 --output-dir "output/{{corpus}}" pubmed-hippo-mtor-co-occurrence.ipynb
 
 # human gene x article table from the PubTator3 2026-03-17 snapshot (pubmed/pubtator3/)
 pubtator3:

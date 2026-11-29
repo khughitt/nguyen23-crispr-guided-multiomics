@@ -10,13 +10,14 @@ per (PMID, human Entrez gene) under the rules in the config file:
 2. single-gene concepts only: multi-gene ids such as `5595;5594` are dropped
    (the 2022 table held none);
 3. human genes only: the Entrez id has tax_id 9606 in the same snapshot's gene_info;
-4. one row per (PMID, gene);
+4. one row per (PMID, gene), checked rather than enforced: the snapshot holds one
+   row per pair, whose `mentions` field lists every surface form;
 5. articles annotated with more than `max_genes_per_pmid` human genes are dropped
    (gene-list papers).
 
 Writes, under `out_dir`:
-- `human_genes.feather`: columns `pmid` and `concept_id` (the Entrez Gene id), the
-  two columns the notebook reads;
+- `human_genes.feather`: columns `pmid`, `concept_id` (the Entrez Gene id) and
+  `mentions` (PubTator's |-separated surface forms, read by the notebook's alias filters);
 - `genes.tsv`: Entrez id, symbol and gene type of every human gene in the table, from
   the same gene_info;
 - `filter_summary.json`: inputs and their verified hashes, the config, the rows each
@@ -125,7 +126,7 @@ def human_genes(path: Path, expected: dict) -> pd.DataFrame:
 def gene_rows(path: Path, expected: dict, human: np.ndarray, counts: dict) -> pd.DataFrame:
     types = {name: pa.string() for name in GENE_COLUMNS}
     types["pmid"] = pa.int64()
-    pmids, genes = [], []
+    kept = []
     gen = stream_tsv(path, GENE_COLUMNS, types, header=False)
     while True:
         try:
@@ -150,10 +151,12 @@ def gene_rows(path: Path, expected: dict, human: np.ndarray, counts: dict) -> pd
         ids = pc.cast(batch["concept_id"], pa.int64()).to_numpy()
         is_human = np.isin(ids, human)
         counts["removed_not_human"] += int((~is_human).sum())
-        pmids.append(batch["pmid"].to_numpy()[is_human])
-        genes.append(ids[is_human])
+        is_human = pa.array(is_human)
+        kept.append(pa.table({"pmid": batch["pmid"].filter(is_human),
+                              "concept_id": pa.array(ids).filter(is_human),
+                              "mentions": batch["mentions"].filter(is_human)}))
     verify("gene", expected, digest)
-    return pd.DataFrame({"pmid": np.concatenate(pmids), "concept_id": np.concatenate(genes)})
+    return pa.concat_tables(kept).to_pandas()
 
 
 def sha256_file(path: Path) -> str:
@@ -181,9 +184,8 @@ def main(config_arg: str):
     table = gene_rows(Path(inputs["gene"]["path"]), inputs["gene"],
                       genes.entrez.to_numpy(), counts)
 
-    before = len(table)
-    table = table.drop_duplicates()
-    counts["removed_duplicate"] = before - len(table)
+    if table.duplicated(["pmid", "concept_id"]).any():
+        raise SystemExit("gene.gz: a (PMID, gene) pair appears on more than one row")
 
     per_pmid = table.groupby("pmid").size()
     over = per_pmid.index[per_pmid > max_genes]

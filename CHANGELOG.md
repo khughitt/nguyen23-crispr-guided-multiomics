@@ -65,8 +65,24 @@ relative to the version shared with co-authors in April 2023.
 - `pubmed/pubtator3/`: builds a human gene × article table from the PubTator3 2026-03-17
   snapshot (`just pubtator3`). It verifies the raw files against their download manifests and
   keeps text-mined, single-gene, human (taxon 9606) annotations, one per article and gene, without
-  gene-list articles (more than 500 human genes). Gene symbols come from the snapshot's NCBI
-  `gene_info`. Not yet used by the notebook.
+  gene-list articles (more than 500 human genes), with PubTator's mention text for the notebook's
+  alias filters. Gene symbols come from the snapshot's NCBI `gene_info`.
+- **PubMed co-occurrence, 2026 corpus:** `just pubmed 2026-03-17` runs the notebook on that table
+  and on PubMed titles and abstracts from the 2026 baseline and updates through 2026-03-17 (built
+  by the lit-explore pubmed pipeline, which keeps every abstract section). Results go to
+  `pubmed/output/2026-03-17/`; `just pubmed` runs the 2022 corpus into `pubmed/output/2022/`.
+  Effect, against the 2022 corpus run through the same corrected notebook: 7.02 M annotated articles
+  (4.88 M), and 5,269 Hippo (2,082), 53,970 mTOR (22,954) and 163 Hippo-and-mTOR (44) query
+  articles. On genes in both tables, the Spearman correlation of scores is 0.78 (Hippo) and 0.79
+  (mTOR); 42 and 40 of the top 50 genes are shared. In the summary report's literature enrichment
+  (measured-gene backgrounds, 2022 → 2026 p-values), the phospho results are unchanged in substance:
+  mTOR is enriched for nutrient-fed ΔRICTOR (0.008 → 0.008) and starved ΔMEAK7 (0.025 → 0.026; BH
+  0.037 → 0.052), not for nutrient-fed ΔRPTOR (0.198 → 0.178), and no Hippo phospho contrast is
+  enriched (p >= 0.21 in both). Four transcriptome contrasts weaken: mTOR ΔRICTOR nutrient-fed
+  (0.006 → 0.076) and starved (0.016 → 0.044), Hippo ΔMEAK7 nutrient-fed (0.012 → 0.040) and
+  ΔRPTOR starved (0.007 → 0.065); the other eight stay at p <= 0.003. The 2026 gene symbols no
+  longer match 342 transcriptome and 22 phospho symbols the assays use (for example MT-CO2, now
+  COX2, and BMT2, now SAMTOR); those genes count zero articles, 0.2% of the matched counts.
 
 ### Changed
 
@@ -78,6 +94,9 @@ relative to the version shared with co-authors in April 2023.
   MD5 sum, and the phospho report prints the MD5 sums of its inputs.
 - `summary/README-pubmed.Rmd`: the literature target (mTOR or Hippo) is a render parameter
   (`pubmed_target`) instead of a constant edited in the source.
+- `summary/README-pubmed.Rmd` reads the literature gene stats from `data_dirs.pubmed` in
+  `summary/config/config.yml` (`../data/pubmed` for the results released with the paper), so a
+  notebook run can feed the report without copying files. Existing configs need that entry.
 - `phospho/`: the results workbook is written with `openxlsx` (as in the other reports) instead of
   the Java-based `xlsx` package, with the same sheets and columns.
 

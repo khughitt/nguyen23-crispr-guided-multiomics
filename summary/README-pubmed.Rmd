@@ -190,11 +190,10 @@ mapping <- mapping[!grepl(";", mapping$symbol), ]
 
 ```{r load_pubmed_data}
 # load pubtator analysis results
-if (PUBMED_TARGET == "mtor") {
-  pubmed_infile <- "../data/pubmed/mtor_article_gene_stats.csv"
-} else {
-  pubmed_infile <- "../data/pubmed/hippo_article_gene_stats.csv"
+if (is.null(cfg$data_dirs$pubmed)) {
+  stop("Set data_dirs$pubmed in config/config.yml (see config/config.example.yml).")
 }
+pubmed_infile <- file.path(cfg$data_dirs$pubmed, sprintf("%s_article_gene_stats.csv", PUBMED_TARGET))
 
 pubmed_gene_stats <- read_csv(pubmed_infile, show_col_types = FALSE)
 
