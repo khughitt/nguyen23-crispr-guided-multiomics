@@ -16,11 +16,12 @@ relative to the version shared with co-authors in April 2023.
 - **PubMed co-occurrence:** in Hippo-matching articles, credit rows containing only recognized
   TAZ or MST1 symbol variants to WWTR1 or STK4, respectively. This includes such articles in the
   mTOR and combined queries. Corpus-wide counts keep their specific-mention filters.
-  **Effect on results** — Hippo WWTR1/STK4 counts rise from 195/129 to 990/604 in 2022 and
+  **Effect on results** — Hippo WWTR1/STK4 counts rise from 195/129 to 990/606 in 2022 and
   from 465/126 to 1,872/805 in 2026. The updated counts feed the volcano colours and
-  summed-count enrichment. In 2026, Hippo enrichment for the starved ΔRPTOR transcriptome
-  moves from nominal p = 0.065 to 0.032 (BH-adjusted p = 0.072). The set of BH-significant
-  2026 Hippo contrasts at 0.05 stays the same.
+  summed-count enrichment. At nominal p < 0.05, the starved ΔRICTOR transcriptome loses
+  Hippo enrichment in 2022 (0.038 → 0.055) and the starved ΔRPTOR transcriptome gains it
+  in 2026 (0.065 → 0.032). The BH-significant sets at 0.05 and the gene-count enrichment
+  results stay the same in both corpora.
 - **PubMed scoring:** add one to the observed and expected query counts in the association score
   to shrink sparse ratios toward 1. The exported article counts and expected counts are unadjusted.
 - **Literature summaries:** use a unique knitr label for each chunk so both reports render.
