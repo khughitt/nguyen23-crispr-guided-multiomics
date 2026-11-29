@@ -149,6 +149,10 @@ relative to the version shared with co-authors in April 2023.
   with points beyond it drawn at the limit as triangles; titles read "WT (vector control)". The
   README and example config state the existing Reactome gene set size limits (10–500 tested genes).
   Effect on results: figure layout only; the DE gene and Reactome workbooks are unchanged.
+- **Knockout vs. WT heatmaps (`tx/figures`):** panel A shows DESeq2 `vst(~ condition)` row
+  z-scores without `limma::removeBatchEffect` on the replicate index, which is not a batch (same-day
+  technical replicates). Effect on results: display only; per-gene patterns match the adjusted
+  display (median correlation 0.99 in each of the six comparisons), and the workbooks are unchanged.
 
 - **Sample QC:** the raw-count PCA, UMAP and Pearson heatmap use log2-CPM (prior count 1) of the
   genes `edgeR::filterByExpr` keeps (grouped by knockout and nutrient) instead of unnormalised

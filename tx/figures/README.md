@@ -5,8 +5,9 @@
 WT (vector control) cells grown in the same condition:
 
 - **A**: heatmap of the differentially expressed (DE) genes: row z-scores of variance-stabilised
-  expression (DESeq2 `vst`), adjusted for the technical replicate index for display
-  (`limma::removeBatchEffect`). WT samples come first. Up- and down-regulated genes are shown as
+  expression (DESeq2 `vst`, `~ condition`, `blind = FALSE`), without adjustment for the replicate
+  index, which is not a batch (see Sample PCA). WT samples come first; columns are labelled with
+  the replicate index. Up- and down-regulated genes are shown as
   separate blocks, each ordered by hierarchical clustering (Ward's method). Only the genes of
   interest (`highlight_genes`, see B) that are DE in the comparison are labelled, beside their rows.
 - **B**: volcano plot of the DESeq2 results (shrunken log2 fold change vs. -log10 adjusted P). The

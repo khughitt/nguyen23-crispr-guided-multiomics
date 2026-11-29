@@ -19,7 +19,6 @@
 suppressPackageStartupMessages({
   library(tidyverse)
   library(DESeq2)
-  library(limma)
   library(ggrepel)
   library(patchwork)
   library(clusterProfiler)
@@ -50,7 +49,8 @@ theme_fig <- function() {
 }
 
 #
-# Heatmap display uses variance-stabilised counts adjusted for the replicate index.
+# Heatmap display uses variance-stabilised counts. The replicate index is not adjusted for: the
+# libraries are same-day technical replicates of one clone per genotype, so it is not a batch.
 #
 load_expression <- function(rnaseq_dir) {
   counts <- read_tsv(file.path(rnaseq_dir, "expr/raw/data.tsv"), show_col_types = FALSE) %>%
@@ -66,10 +66,8 @@ load_expression <- function(rnaseq_dir) {
 
   counts <- counts[rowSums(counts) > 0, ]
 
-  dds <- DESeqDataSetFromMatrix(counts, mdata, design = ~ batch + condition)
-  vsd <- assay(vst(dds, blind = FALSE))
-
-  expr <- removeBatchEffect(vsd, batch = mdata$batch, design = model.matrix(~ condition, mdata))
+  dds <- DESeqDataSetFromMatrix(counts, mdata, design = ~ condition)
+  expr <- assay(vst(dds, blind = FALSE))
 
   list(expr = expr, mdata = mdata)
 }
