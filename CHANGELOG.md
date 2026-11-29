@@ -97,6 +97,13 @@ relative to the version shared with co-authors in April 2023.
 
 ### Changed
 
+- **Sample QC:** the raw-count PCA, UMAP and Pearson heatmap use log2-CPM (prior count 1) of the
+  genes `edgeR::filterByExpr` keeps (grouped by knockout and nutrient) instead of unnormalised
+  counts, so they no longer track library size and the most highly expressed genes. The Spearman
+  heatmap is rank-based and changes only through the gene filter.
+  The rule's `transform` parameter selects this; the batch-adjusted figures are unchanged, and plot
+  titles name the values used. Effect on results: QC figures only.
+
 - **RNA-seq GSEA:** rank by the signed, zero-null Wald statistic retained from DESeq2 before
   ashr shrinkage. Shrunken fold changes and DE p-values remain unchanged. Use the configured
   random seed explicitly with serial fgsea execution, avoiding the seed reset in pinned DOSE
