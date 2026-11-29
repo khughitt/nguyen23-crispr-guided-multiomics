@@ -7,6 +7,8 @@ relative to the version shared with co-authors in April 2023.
 
 ### Fixed
 
+- **Summary PDFs:** shorten the preview tables, round displayed values, and wrap long phosphosite
+  annotations so the columns fit the page.
 - **PubMed co-occurrence:** count distinct PMIDs per gene symbol, disambiguate TAFAZZIN/WWTR1
   and MST1/STK4, and require complete, specific mentions for the flagged RRAD, HHIP and INS concepts.
   Include spelling and punctuation variants of Hippo signaling, mTORC1 and mTORC2, and mTOR
@@ -169,6 +171,9 @@ relative to the version shared with co-authors in April 2023.
   the Java-based `xlsx` package, with the same sheets and columns.
 
 ### Effect on results
+
+- **Summary tables:** presentation only. Analysis values, rankings and spreadsheet and TSV exports
+  are unchanged.
 
 - The nutrient-response score agreed with the recorded treatment for all 32 libraries. The fed
   MEAK7 replicate 3 had a starved-like whole-expression profile. Omitting it increased the

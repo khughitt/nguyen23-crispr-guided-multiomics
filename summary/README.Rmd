@@ -10,6 +10,9 @@ output:
     toc: true
     toc_depth: 3
     latex_engine: xelatex
+header-includes:
+  - \usepackage{array,booktabs,longtable}
+  - \setlength{\tabcolsep}{3pt}
 ---
 
 # Overview
@@ -24,8 +27,8 @@ In order to attempt to understand how things are changing across the different l
 and regulation, proteins described in the phosphoproteome data are mapped to putative genes using an
 ID mapping from UniProt.
 
-_Note_: in the summary tables below, values less than 1e-11 will be printed as "0"'s. For the
-precise values, refer to the actual results tables provided in a separate supplemental file.
+Table previews show effect sizes and adjusted p-values to three significant figures. The
+exported workbooks contain the full values and fields for the individual contrasts.
 
 # Methods & Results
 
@@ -39,8 +42,9 @@ library(openxlsx)
 library(knitr)
 library(VennDiagram)
 
-# be more precise when printing summary tables
+# Keep the existing precision for other values printed by the report.
 options(digits = 10)
+source("tables.R", local = TRUE)
 
 # plot opts
 knitr::opts_chunk$set(
@@ -484,7 +488,8 @@ Genes with the highest differential expression between ΔRPTOR and control?
 ```{r tx_nutri_rap}
 deseq_nutri[["rap"]] %>%
   arrange(padj) %>%
-  head(cfg$table_max_rows)
+  head(cfg$table_max_rows) %>%
+  preview_transcriptome()
 ```
 
 ```{r rptor_nutri_tx_volcano_plot, message = FALSE, warning = FALSE}
@@ -509,7 +514,8 @@ Phospho sites with the highest differential abundance between ΔRPTOR and contro
 ```{r phospho_nutri_rap_top_hits}
 phospho_nutri_rap_full %>%
   arrange(padj) %>%
-  head(cfg$table_max_rows)
+  head(cfg$table_max_rows) %>%
+  preview_phosphosites()
 ```
 
 How many proteins are associated with multiple phosphorylation sites?
@@ -560,7 +566,8 @@ phospho_nutri_rap %>%
   filter(!is.na(tx_pval) & !is.na(symbol)) %>%
   filter(padj <= 0.01 & tx_padj <= 0.01) %>%
   arrange(average_pval_rank) %>%
-  head(cfg$table_max_rows)
+  head(cfg$table_max_rows) %>%
+  preview_overlap()
 ```
 
 ## ΔRPTOR starved
@@ -572,7 +579,8 @@ Genes with the highest differential expression between ΔRPTOR and control?
 ```{r tx_starved_rap}
 deseq_starved[["rap"]] %>%
   arrange(padj) %>%
-  head(cfg$table_max_rows)
+  head(cfg$table_max_rows) %>%
+  preview_transcriptome()
 ```
 
 ```{r rptor_starved_tx_volcano_plot, message = FALSE, warning = FALSE}
@@ -597,7 +605,8 @@ Phospho sites with the highest differential abundance between ΔRPTOR and contro
 ```{r phospho_starved_rap_top_hits}
 phospho_starved_rap_full %>%
   arrange(padj) %>%
-  head(cfg$table_max_rows)
+  head(cfg$table_max_rows) %>%
+  preview_phosphosites()
 ```
 
 How many proteins are associated with multiple phosphorylation sites?
@@ -648,7 +657,8 @@ phospho_starved_rap %>%
   filter(!is.na(tx_pval) & !is.na(symbol)) %>%
   filter(padj <= 0.01 & tx_padj <= 0.01) %>%
   arrange(average_pval_rank) %>%
-  head(cfg$table_max_rows)
+  head(cfg$table_max_rows) %>%
+  preview_overlap()
 ```
 
 ## ΔRICTOR nutrient-fed
@@ -660,7 +670,8 @@ Genes with the highest differential expression between ΔRICTOR and control?
 ```{r tx_nutri_ric}
 deseq_nutri[["ric"]] %>%
   arrange(padj) %>%
-  head(cfg$table_max_rows)
+  head(cfg$table_max_rows) %>%
+  preview_transcriptome()
 ```
 
 ```{r rictor_nutri_tx_volcano_plot, message = FALSE, warning = FALSE}
@@ -678,7 +689,8 @@ Phospho sites with the highest differential abundance between ΔRICTOR and contr
 ```{r phospho_nutri_ric_top_hits}
 phospho_nutri_ric_full %>%
   arrange(padj) %>%
-  head(cfg$table_max_rows)
+  head(cfg$table_max_rows) %>%
+  preview_phosphosites()
 ```
 
 How many proteins are associated with multiple phosphorylation sites?
@@ -722,7 +734,8 @@ phospho_nutri_ric %>%
   filter(!is.na(tx_pval) & !is.na(symbol)) %>%
   filter(padj <= 0.01 & tx_padj <= 0.01) %>%
   arrange(average_pval_rank) %>%
-  head(cfg$table_max_rows)
+  head(cfg$table_max_rows) %>%
+  preview_overlap()
 ```
 
 ## ΔRICTOR starved
@@ -734,7 +747,8 @@ Genes with the highest differential expression between ΔRICTOR and control?
 ```{r tx_starved_ric}
 deseq_starved[["ric"]] %>%
   arrange(padj) %>%
-  head(cfg$table_max_rows)
+  head(cfg$table_max_rows) %>%
+  preview_transcriptome()
 ```
 
 ```{r rictor_starved_tx_volcano_plot, message = FALSE, warning = FALSE}
@@ -752,7 +766,8 @@ Phospho sites with the highest differential abundance between ΔRICTOR and contr
 ```{r phospho_starved_ric_top_hits}
 phospho_starved_ric_full %>%
   arrange(padj) %>%
-  head(cfg$table_max_rows)
+  head(cfg$table_max_rows) %>%
+  preview_phosphosites()
 ```
 
 How many proteins are associated with multiple phosphorylation sites?
@@ -803,7 +818,8 @@ phospho_starved_ric %>%
   filter(!is.na(tx_pval) & !is.na(symbol)) %>%
   filter(padj <= 0.01 & tx_padj <= 0.01) %>%
   arrange(average_pval_rank) %>%
-  head(cfg$table_max_rows)
+  head(cfg$table_max_rows) %>%
+  preview_overlap()
 ```
 
 ## ΔMEAK7 nutrient-fed
@@ -815,7 +831,8 @@ Genes with the highest differential expression between ΔMEAK7 and control?
 ```{r tx_nutri_meak7}
 deseq_nutri[["meak7"]] %>%
   arrange(padj) %>%
-  head(cfg$table_max_rows)
+  head(cfg$table_max_rows) %>%
+  preview_transcriptome()
 ```
 
 ```{r meak7_nutri_tx_volcano_plot, message = FALSE, warning = FALSE}
@@ -833,7 +850,8 @@ Phospho sites with the highest differential abundance between ΔMEAK7 and contro
 ```{r phospho_nutri_meak7_top_hits}
 phospho_nutri_meak7_full %>%
   arrange(padj) %>%
-  head(cfg$table_max_rows)
+  head(cfg$table_max_rows) %>%
+  preview_phosphosites()
 ```
 
 How many proteins are associated with multiple phosphorylation sites?
@@ -877,7 +895,8 @@ phospho_nutri_meak7 %>%
   filter(!is.na(tx_pval) & !is.na(symbol)) %>%
   filter(padj <= 0.01 & tx_padj <= 0.01) %>%
   arrange(average_pval_rank) %>%
-  head(cfg$table_max_rows)
+  head(cfg$table_max_rows) %>%
+  preview_overlap()
 ```
 
 ## ΔMEAK7 starved
@@ -889,7 +908,8 @@ Genes with the highest differential expression between ΔMEAK7 and control?
 ```{r tx_starved_meak7}
 deseq_starved[["meak7"]] %>%
   arrange(padj) %>%
-  head(cfg$table_max_rows)
+  head(cfg$table_max_rows) %>%
+  preview_transcriptome()
 ```
 
 ```{r meak7_starved_tx_volcano_plot, message = FALSE, warning = FALSE}
@@ -907,7 +927,8 @@ Phospho sites with the highest differential abundance between ΔMEAK7 and contro
 ```{r phospho_starved_meak7_top_hits}
 phospho_starved_meak7_full %>%
   arrange(padj) %>%
-  head(cfg$table_max_rows)
+  head(cfg$table_max_rows) %>%
+  preview_phosphosites()
 ```
 
 How many proteins are associated with multiple phosphorylation sites?
@@ -951,36 +972,37 @@ phospho_starved_meak7 %>%
   filter(!is.na(tx_pval) & !is.na(symbol)) %>%
   filter(padj <= 0.01 & tx_padj <= 0.01) %>%
   arrange(average_pval_rank) %>%
-  head(cfg$table_max_rows)
+  head(cfg$table_max_rows) %>%
+  preview_overlap()
 ```
 
 ## Commonly affected genes
 
-Tables are ordered by `padj_max_all`, the maximum adjusted p-value across all three knockout
-contrasts. The pairwise `padj_max_*` columns take the maximum across the two named contrasts.
-A value below a given threshold means the gene is significant in every included contrast at
-that level.
+Columns RPTOR, RICTOR and MEAK7 show the adjusted p-value for each knockout contrast.
+Tables are ordered by the largest of the three adjusted p-values (Max adj. P). A maximum
+below a given threshold means the gene is significant in all three contrasts at that level.
 
 Nutrient-fed:
 
 ```{r tx_nutri_common_genes}
 deseq_nutri[["combined"]] %>%
-  head(cfg$table_max_rows)
+  head(cfg$table_max_rows) %>%
+  preview_common_genes()
 ```
 
 Starved:
 
 ```{r tx_starved_common_genes}
 deseq_starved[["combined"]] %>%
-  head(cfg$table_max_rows)
+  head(cfg$table_max_rows) %>%
+  preview_common_genes()
 ```
 
 ## Commonly affected phosphorylation sites
 
-Tables are ordered by `padj_max_all`, the maximum adjusted p-value across all three knockout
-contrasts. The pairwise `padj_max_*` columns take the maximum across the two named contrasts.
-A value below a given threshold means the site is significant in every included contrast at
-that level.
+Columns RPTOR, RICTOR and MEAK7 show the adjusted p-value for each knockout contrast.
+Tables are ordered by the largest of the three adjusted p-values (Max adj. P). A maximum
+below a given threshold means the site is significant in all three contrasts at that level.
 
 Nutrient-fed:
 
@@ -988,7 +1010,7 @@ Nutrient-fed:
 phospho_nutri %>%
   arrange(padj_max_all) %>%
   head(cfg$table_max_rows) %>%
-  kable(digits = 3)
+  preview_common_sites()
 ```
 
 Starved:
@@ -997,7 +1019,7 @@ Starved:
 phospho_starved %>%
   arrange(padj_max_all) %>%
   head(cfg$table_max_rows) %>%
-  kable(digits = 3)
+  preview_common_sites()
 ```
 
 ## Significant gene overlap Venn diagrams

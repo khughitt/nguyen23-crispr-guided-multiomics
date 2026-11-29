@@ -10,6 +10,9 @@ output:
     toc: true
     toc_depth: 3
     latex_engine: xelatex
+header-includes:
+  - \usepackage{array,booktabs,longtable}
+  - \setlength{\tabcolsep}{3pt}
 params:
   # literature target: "mtor" or "hippo"
   # Render with just summary-pubmed hippo from the repository root.
@@ -18,7 +21,8 @@ params:
 
 # Overview
 
-Modified version of `README.Rmd` for depicting results related to the PubMed analysis.
+This report shows results related to the PubMed analysis. Table previews round effect sizes
+and p-values. The literature TSV exports include the full values and background counts.
 
 # Methods & Results
 
@@ -32,8 +36,9 @@ library(openxlsx)
 library(knitr)
 library(viridis)
 
-# be more precise when printing summary tables
+# Keep the existing precision for other values printed by the report.
 options(digits = 10)
+source("tables.R", local = TRUE)
 
 # plot opts
 knitr::opts_chunk$set(
@@ -523,7 +528,8 @@ phospho_starved_rap %>%
   filter(!is.na(tx_pval) & !is.na(symbol)) %>%
   filter(padj <= 0.01 & tx_padj <= 0.01) %>%
   arrange(average_pval_rank) %>%
-  head(cfg$table_max_rows)
+  head(cfg$table_max_rows) %>%
+  preview_overlap()
 ```
 
 ## ΔRICTOR nutrient-fed
@@ -573,7 +579,8 @@ phospho_nutri_ric %>%
   filter(!is.na(tx_pval) & !is.na(symbol)) %>%
   filter(padj <= 0.01 & tx_padj <= 0.01) %>%
   arrange(average_pval_rank) %>%
-  head(cfg$table_max_rows)
+  head(cfg$table_max_rows) %>%
+  preview_overlap()
 ```
 
 ## ΔRICTOR starved
@@ -638,7 +645,8 @@ phospho_starved_ric %>%
   filter(!is.na(tx_pval) & !is.na(symbol)) %>%
   filter(padj <= 0.01 & tx_padj <= 0.01) %>%
   arrange(average_pval_rank) %>%
-  head(cfg$table_max_rows)
+  head(cfg$table_max_rows) %>%
+  preview_overlap()
 ```
 
 ## ΔMEAK7 nutrient-fed
@@ -690,7 +698,8 @@ phospho_nutri_meak7 %>%
   filter(!is.na(tx_pval) & !is.na(symbol)) %>%
   filter(padj <= 0.01 & tx_padj <= 0.01) %>%
   arrange(average_pval_rank) %>%
-  head(cfg$table_max_rows)
+  head(cfg$table_max_rows) %>%
+  preview_overlap()
 ```
 
 ## ΔMEAK7 starved
@@ -740,36 +749,37 @@ phospho_starved_meak7 %>%
   filter(!is.na(tx_pval) & !is.na(symbol)) %>%
   filter(padj <= 0.01 & tx_padj <= 0.01) %>%
   arrange(average_pval_rank) %>%
-  head(cfg$table_max_rows)
+  head(cfg$table_max_rows) %>%
+  preview_overlap()
 ```
 
 ## Commonly affected genes
 
-Tables are ordered by `padj_max_all`, the maximum adjusted p-value across all three knockout
-contrasts. The pairwise `padj_max_*` columns take the maximum across the two named contrasts.
-A value below a given threshold means the gene is significant in every included contrast at
-that level.
+Columns RPTOR, RICTOR and MEAK7 show the adjusted p-value for each knockout contrast.
+Tables are ordered by the largest of the three adjusted p-values (Max adj. P). A maximum
+below a given threshold means the gene is significant in all three contrasts at that level.
 
 Nutrient-fed:
 
 ```{r tx_nutri_common_genes}
 deseq_nutri[["combined"]] %>%
-  head(cfg$table_max_rows)
+  head(cfg$table_max_rows) %>%
+  preview_common_genes()
 ```
 
 Starved:
 
 ```{r tx_starved_common_genes}
 deseq_starved[["combined"]] %>%
-  head(cfg$table_max_rows)
+  head(cfg$table_max_rows) %>%
+  preview_common_genes()
 ```
 
 ## Commonly affected phosphorylation sites
 
-Tables are ordered by `padj_max_all`, the maximum adjusted p-value across all three knockout
-contrasts. The pairwise `padj_max_*` columns take the maximum across the two named contrasts.
-A value below a given threshold means the site is significant in every included contrast at
-that level.
+Columns RPTOR, RICTOR and MEAK7 show the adjusted p-value for each knockout contrast.
+Tables are ordered by the largest of the three adjusted p-values (Max adj. P). A maximum
+below a given threshold means the site is significant in all three contrasts at that level.
 
 Nutrient-fed:
 
@@ -777,7 +787,7 @@ Nutrient-fed:
 phospho_nutri %>%
   arrange(padj_max_all) %>%
   head(cfg$table_max_rows) %>%
-  kable(digits = 3)
+  preview_common_sites()
 ```
 
 Starved:
@@ -786,7 +796,7 @@ Starved:
 phospho_starved %>%
   arrange(padj_max_all) %>%
   head(cfg$table_max_rows) %>%
-  kable(digits = 3)
+  preview_common_sites()
 ```
 
 ## Hippo- and mTOR-associated literature genes
@@ -983,10 +993,10 @@ lit_enrichment <- map(lit_sets, \(x) lit_permute_test(x$sig, x$background, pubme
 write_tsv(lit_enrichment, file.path(cfg$output_dir, sprintf("lit-enrichment-%s.tsv", PUBMED_TARGET)))
 
 lit_enrichment %>%
-  select(experiment, num_sig, num_background, observed, null_mean, null_q025, null_q975, p, p_bh) %>%
-  kable(col.names = c("experiment", "sig.", "bg.", "observed", "null mean", "null 2.5%",
-                      "null 97.5%", "p", "p (BH)"),
-        digits = c(0, 0, 0, 0, 0, 0, 0, 3, 3))
+  transmute(Experiment = experiment, `Sig. genes` = num_sig, Observed = observed,
+            `Null mean` = round(null_mean), `Null 2.5%` = round(null_q025),
+            `Null 97.5%` = round(null_q975), P = p, `BH P` = p_bh) %>%
+  report_table(c("P", "BH P"))
 ```
 
 ```{r lit_permutation_enrichment_fig}
@@ -1059,9 +1069,6 @@ associated_sets <- list(
   "over-represented" = pubmed_gene_stats$symbol[pubmed_gene_stats$association > 1]
 )
 
-# p-values to two significant figures, below 1e-10 as "<1e-10" (the TSV keeps exact values)
-format_p <- \(x) vapply(x, \(v) format.pval(v, digits = 2, eps = 1e-10), "")
-
 lit_gene_count <- map(associated_sets, \(assoc) {
   map(lit_sets, \(x) lit_gene_count_test(x$sig, x$background, assoc)) %>%
     bind_rows(.id = "experiment") %>%
@@ -1074,13 +1081,10 @@ write_tsv(lit_gene_count, file.path(cfg$output_dir, sprintf("lit-gene-count-%s.t
 for (def in names(associated_sets)) {
   lit_gene_count %>%
     filter(definition == def) %>%
-    select(experiment, num_sig, num_background, background_associated, observed, expected,
-           odds_ratio, p, p_bh) %>%
-    mutate(across(c(p, p_bh), format_p)) %>%
-    kable(col.names = c("experiment", "sig.", "bg.", "bg. associated", "observed", "expected",
-                        "odds ratio", "p", "p (BH)"),
-          digits = c(0, 0, 0, 0, 0, 1, 2),
-          caption = sprintf("%s-associated genes (%s)", plt_suffix, def)) %>%
+    transmute(Experiment = experiment, `Sig. genes` = num_sig, Observed = observed,
+              Expected = round(expected, 1), `Odds ratio` = signif(odds_ratio, 3),
+              P = p, `BH P` = p_bh) %>%
+    report_table(c("P", "BH P"), caption = sprintf("%s-associated genes (%s)", plt_suffix, def)) %>%
     print()
 }
 ```
@@ -1090,11 +1094,11 @@ Side by side, the one-sided p-values of the three tests:
 ```{r lit_metric_comparison}
 lit_gene_count %>%
   select(definition, experiment, p) %>%
-  pivot_wider(names_from = definition, values_from = p, names_prefix = "genes, ") %>%
-  left_join(select(lit_enrichment, experiment, `summed articles` = p), by = "experiment") %>%
-  relocate(`summed articles`, .after = experiment) %>%
-  mutate(across(-experiment, format_p)) %>%
-  kable()
+  pivot_wider(names_from = definition, values_from = p) %>%
+  left_join(select(lit_enrichment, experiment, `Summed articles` = p), by = "experiment") %>%
+  select(Experiment = experiment, `Summed articles`, `Listed genes` = listed,
+         `Over-represented genes` = `over-represented`) %>%
+  report_table(c("Summed articles", "Listed genes", "Over-represented genes"))
 ```
 
 # Session Info
