@@ -8,7 +8,7 @@ relative to the version shared with co-authors in April 2023.
 ### Fixed
 
 - **PubMed co-occurrence:** count distinct PMIDs per gene symbol, disambiguate TAFAZZIN/WWTR1
-  and MST1/STK4, and require specific mention text for the flagged RRAD, HHIP and INS concepts.
+  and MST1/STK4, and require complete, specific mentions for the flagged RRAD, HHIP and INS concepts.
   Include spelling and punctuation variants of Hippo signaling, mTORC1 and mTORC2, and mTOR
   mentions fused to a residue label. Search the available field when a title or abstract is missing.
 - **PubMed scoring:** add one to the observed and expected query counts in the association score
@@ -69,9 +69,7 @@ relative to the version shared with co-authors in April 2023.
 
 On the pinned 2022 PubMed/PubTator inputs, the revised query finds 2,082 Hippo articles
 (previously 1,911) and 22,954 mTOR articles (previously 21,600), with 44 articles matching both
-queries in each run. Hippo articles attributed to Entrez 6901 (tafazzin) drop from 897 to 29,
-and those attributed to macrophage stimulating 1 (MST1) drop from 542 to 7. With the revised
-counts and score, LATS1 and DEPTOR lead the Hippo and mTOR association rankings, respectively.
+queries in each run.
 
 The locked figures run matched the previous DE and Reactome tables, including q-values and
 workbook columns, across all six contrasts.
