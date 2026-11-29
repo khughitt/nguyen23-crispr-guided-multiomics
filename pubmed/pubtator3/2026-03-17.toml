@@ -1,0 +1,9 @@
+# Pinned inputs and rules for filter_genes.py: the PubTator3 2026-03-17 snapshot
+# (downloaded 2026-05-08). The script checks each raw file's sha256 against its
+# raw/*.manifest.json before using it.
+snapshot_dir = "/data/proj/lit-explore/pubtator/2026-03-17"
+out_dir = "/data/proj/mtorc3/pubtator3/2026-03-17"
+
+# Drop articles annotated with more than this many human genes (gene-list papers).
+# Same value as the lit-explore pubtator filter; the 2022 table had at most 459 per article.
+max_genes_per_pmid = 500

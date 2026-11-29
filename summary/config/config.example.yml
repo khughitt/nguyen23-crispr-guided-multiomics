@@ -1,9 +1,12 @@
 # Locations of:
 # 1. RNA-Seq outputs from included DESEeq2 pipeline (pipeline in ../tx/deseq2)
 # 2. Phosphoproteomics Proteome Discoverer differential abundance data (data in ../data)
+# 3. PubMed literature gene stats: the published results (../data/pubmed), or a run of the
+#    PubMed notebook (../pubmed/output/<corpus>)
 data_dirs:
   rna: "/path/to/rna-seq"
   phospho: "../data"
+  pubmed: "../data/pubmed"
 
 # desired location to save output to
 output_dir: "/path/to/output"

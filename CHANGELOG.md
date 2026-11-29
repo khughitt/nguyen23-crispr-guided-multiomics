@@ -7,6 +7,12 @@ relative to the version shared with co-authors in April 2023.
 
 ### Fixed
 
+- **PubMed co-occurrence:** count distinct PMIDs per gene symbol, disambiguate TAFAZZIN/WWTR1
+  and MST1/STK4, and require complete, specific mentions for the flagged RRAD, HHIP and INS concepts.
+  Include spelling and punctuation variants of Hippo signaling, mTORC1 and mTORC2, and mTOR
+  mentions fused to a residue label. Search the available field when a title or abstract is missing.
+- **PubMed scoring:** add one to the observed and expected query counts in the association score
+  to shrink sparse ratios toward 1. The exported article counts and expected counts are unadjusted.
 - **Literature summaries:** use a unique knitr label for each chunk so both reports render.
 - **DESeq2:** `knockout_*` contrast tables were written with the log2 fold-change sign inverted
   relative to their file names.
@@ -56,6 +62,29 @@ relative to the version shared with co-authors in April 2023.
 - A top-level `justfile` that runs the analyses in pipeline order (`just setup`, then one recipe per
   analysis, or `just all`), and `summary/render.R`, which renders the three summary PDFs.
 
+- `pubmed/pubtator3/`: builds a human gene × article table from the PubTator3 2026-03-17
+  snapshot (`just pubtator3`). It verifies the raw files against their download manifests and
+  keeps text-mined, single-gene, human (taxon 9606) annotations, one per article and gene, without
+  gene-list articles (more than 500 human genes), with PubTator's mention text for the notebook's
+  alias filters. Gene symbols come from the snapshot's NCBI `gene_info`.
+- **PubMed co-occurrence, 2026 corpus:** `just pubmed 2026-03-17` runs the notebook on that table
+  and on PubMed titles and abstracts from the 2026 baseline and updates through 2026-03-17 (built
+  by the lit-explore pubmed pipeline, which keeps every abstract section). Results go to
+  `pubmed/output/2026-03-17/`; `just pubmed` runs the 2022 corpus into `pubmed/output/2022/`.
+  Effect, against the 2022 corpus run through the same corrected notebook: 7.02 M annotated articles
+  (4.88 M), and 5,269 Hippo (2,082), 53,970 mTOR (22,954) and 163 Hippo-and-mTOR (44) query
+  articles. On genes in both tables, the Spearman correlation of scores is 0.78 (Hippo) and 0.79
+  (mTOR); 42 and 40 of the top 50 genes are shared. In the summary report's literature enrichment
+  (measured-gene backgrounds, 2022 → 2026 p-values), the phospho results are unchanged in substance:
+  mTOR is enriched for nutrient-fed ΔRICTOR (0.008 → 0.008) and starved ΔMEAK7 (0.025 → 0.026; BH
+  0.037 → 0.052), not for nutrient-fed ΔRPTOR (0.198 → 0.178), and no Hippo phospho contrast is
+  enriched (p >= 0.21 in both). Four transcriptome contrasts weaken: mTOR ΔRICTOR nutrient-fed
+  (0.006 → 0.076) and starved (0.016 → 0.044), Hippo ΔMEAK7 nutrient-fed (0.012 → 0.040) and
+  ΔRPTOR starved (0.007 → 0.065); Hippo ΔRICTOR starved strengthens (0.038 → 0.025), and the other
+  seven stay at p <= 0.003. The 2026 table renames 189 transcriptome and 21 phospho genes the assays
+  name by their older symbols (for example MT-CO2, now COX2, and BMT2, now SAMTOR); those genes
+  count zero articles, 0.2% of the matched counts.
+
 ### Changed
 
 - **Analysis environments:** `just setup` installs one explicit Linux x86-64 Conda lock per
@@ -66,10 +95,19 @@ relative to the version shared with co-authors in April 2023.
   MD5 sum, and the phospho report prints the MD5 sums of its inputs.
 - `summary/README-pubmed.Rmd`: the literature target (mTOR or Hippo) is a render parameter
   (`pubmed_target`) instead of a constant edited in the source.
+- `summary/README-pubmed.Rmd` reads the literature gene stats from `data_dirs.pubmed` in
+  `summary/config/config.yml` (`../data/pubmed` for the results released with the paper), so a
+  notebook run can feed the report without copying files. Existing configs need that entry.
 - `phospho/`: the results workbook is written with `openxlsx` (as in the other reports) instead of
   the Java-based `xlsx` package, with the same sheets and columns.
 
 ### Effect on results
+
+On the pinned 2022 PubMed/PubTator inputs, the revised query finds 2,082 Hippo articles
+(previously 1,911) and 22,954 mTOR articles (previously 21,600), with 44 articles matching both
+queries in each run. Hippo articles attributed to Entrez 6901 (tafazzin) drop from 897 to 29,
+and those attributed to macrophage stimulating 1 (MST1) drop from 542 to 3. With the revised
+counts and score, LATS1 and DEPTOR lead the Hippo and mTOR association rankings, respectively.
 
 The locked figures run matched the previous DE and Reactome tables, including q-values and
 workbook columns, across all six contrasts.
