@@ -200,6 +200,9 @@ pubmed_gene_stats <- read_csv(pubmed_infile, show_col_types = FALSE)
 # exclude small number of genes with multiple entries to avoid ambiguity
 pubmed_gene_stats <- pubmed_gene_stats[!duplicated(pubmed_gene_stats$symbol), ]
 
+# keep the unscaled association score (observed / expected query articles) for the gene-count test
+pubmed_gene_stats$association <- pubmed_gene_stats$score
+
 # clip and rescale pubmed score, in order to help improve contrast in the volcano plots
 pubmed_gene_stats$score <- pmin(pubmed_gene_stats$score,
                                 quantile(pubmed_gene_stats$score, 0.999))
@@ -1003,6 +1006,85 @@ plot_lit_enrichment <- function(dat, data_type) {
 
 plot_lit_enrichment(filter(lit_enrichment, data_type == "Phosphoproteome"), "Phosphoproteome")
 plot_lit_enrichment(filter(lit_enrichment, data_type == "Transcriptome"), "Transcriptome")
+```
+
+The summed article count is dominated by a few heavily studied genes (EIF4EBP1, MTOR, AKT1), so a
+set that contains one of them scores high whatever its other members are. As a second statistic, each
+significant set is tested for the number of its genes that are literature-associated, against the
+same measured-gene background: a one-sided Fisher exact test (hypergeometric, since each significant
+set is a subset of its background), reported with the expected count and the odds ratio. Two
+definitions of "associated" are used:
+
+- **listed**: the gene is in the PubTator table, i.e. at least two articles co-mention it with the
+  query;
+- **over-represented**: its association score is above 1, i.e. it is co-mentioned with the query
+  more often than its overall article count predicts, which discounts genes that are frequent in
+  the literature in general.
+
+```{r lit_gene_count_enrichment, results = "asis"}
+# one-sided Fisher exact test of the number of literature-associated genes in a significant set,
+# against the experiment's background
+lit_gene_count_test <- function(sig_genes, background, associated_genes) {
+  sig_genes <- setdiff(unique(sig_genes), "")
+  stopifnot(all(sig_genes %in% background))
+
+  in_sig <- background %in% sig_genes
+  is_associated <- background %in% associated_genes
+  res <- fisher.test(table(factor(in_sig, c(TRUE, FALSE)), factor(is_associated, c(TRUE, FALSE))),
+                     alternative = "greater")
+
+  tibble(
+    num_sig = length(sig_genes),
+    num_background = length(background),
+    background_associated = sum(is_associated),
+    observed = sum(in_sig & is_associated),
+    expected = length(sig_genes) * mean(is_associated),
+    odds_ratio = unname(res$estimate),
+    p = res$p.value
+  )
+}
+
+associated_sets <- list(
+  "listed" = pubmed_gene_stats$symbol,
+  "over-represented" = pubmed_gene_stats$symbol[pubmed_gene_stats$association > 1]
+)
+
+# p-values to two significant figures, below 1e-10 as "<1e-10" (the TSV keeps exact values)
+format_p <- \(x) vapply(x, \(v) format.pval(v, digits = 2, eps = 1e-10), "")
+
+lit_gene_count <- map(associated_sets, \(assoc) {
+  map(lit_sets, \(x) lit_gene_count_test(x$sig, x$background, assoc)) %>%
+    bind_rows(.id = "experiment") %>%
+    mutate(p_bh = p.adjust(p, method = "BH"))
+}) %>%
+  bind_rows(.id = "definition")
+
+write_tsv(lit_gene_count, file.path(cfg$output_dir, sprintf("lit-gene-count-%s.tsv", PUBMED_TARGET)))
+
+for (def in names(associated_sets)) {
+  lit_gene_count %>%
+    filter(definition == def) %>%
+    select(experiment, num_sig, num_background, background_associated, observed, expected,
+           odds_ratio, p, p_bh) %>%
+    mutate(across(c(p, p_bh), format_p)) %>%
+    kable(col.names = c("experiment", "sig.", "bg.", "bg. associated", "observed", "expected",
+                        "odds ratio", "p", "p (BH)"),
+          digits = c(0, 0, 0, 0, 0, 1, 2),
+          caption = sprintf("%s-associated genes (%s)", plt_suffix, def)) %>%
+    print()
+}
+```
+
+Side by side, the one-sided p-values of the three tests:
+
+```{r lit_metric_comparison}
+lit_gene_count %>%
+  select(definition, experiment, p) %>%
+  pivot_wider(names_from = definition, values_from = p, names_prefix = "genes, ") %>%
+  left_join(select(lit_enrichment, experiment, `summed articles` = p), by = "experiment") %>%
+  relocate(`summed articles`, .after = experiment) %>%
+  mutate(across(-experiment, format_p)) %>%
+  kable()
 ```
 
 # Session Info

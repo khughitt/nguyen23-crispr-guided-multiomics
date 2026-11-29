@@ -84,6 +84,23 @@ relative to the version shared with co-authors in April 2023.
   seven stay at p <= 0.003. The 2026 table renames 189 transcriptome and 21 phospho genes the assays
   name by their older symbols (for example MT-CO2, now COX2, and BMT2, now SAMTOR); those genes
   count zero articles, 0.2% of the matched counts.
+- **PubMed summary report, literature gene count:** beside the summed article count, each
+  significant set is tested for how many of its genes are literature-associated, by a one-sided
+  Fisher exact test against the same measured-gene background, with two definitions: listed in the
+  PubTator table (at least two co-mentioning articles), or co-mentioned more often than expected
+  (association score > 1). Results go to `lit-gene-count-<target>.tsv`. Effect (corrected 2022
+  corpus; p for listed / over-represented, summed-count p in brackets): two phospho contrasts the
+  summed count did not find become enriched for Hippo, nutrient-fed ΔRPTOR (0.0001 / 0.0003
+  [0.47]) and ΔRICTOR (0.0008 / 0.0005 [0.21]), and for mTOR, nutrient-fed ΔRPTOR becomes enriched
+  (0.007 / 0.002 [0.20]) and ΔRICTOR stays so (0.008 / 0.001 [0.008]). Starved ΔMEAK7 is weaker by
+  gene count (mTOR 0.047 / 0.051 [0.025]; Hippo 0.022 / 0.039 [0.50]); the other phospho contrasts
+  stay at p >= 0.06 except mTOR starved ΔRPTOR over-represented (0.022) and ΔRICTOR listed (0.025).
+  On the 2026 corpus the Hippo results hold (nutrient-fed ΔRPTOR 0.0005 / 0.0007, ΔRICTOR 0.0009 /
+  0.002), and the mTOR ones weaken (nutrient-fed ΔRPTOR 0.020 / 0.12, ΔRICTOR 0.022 / 0.014). Every
+  transcriptome contrast is enriched for both targets (p < 1e-11), but those sets hold up to 55% of
+  the measured genes. The test does not adjust for how well studied a gene is overall: genes
+  detected or called significant in these assays may be better studied in general, which inflates
+  both statistics.
 
 ### Changed
 
