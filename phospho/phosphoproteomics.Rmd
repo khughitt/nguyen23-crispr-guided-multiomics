@@ -90,6 +90,19 @@ hallmark_gmt <- "/data/raw/msigdb/2023.1/h.all.v2023.1.Hs.symbols.gmt"
 
 FGSEA_NPERM <- 10000
 MIN_PADJ <- 0.15
+
+# fgsea's permutation p-values are random. DOSE's `seed = TRUE` resets the caller's seed
+# (https://github.com/YuLab-SMU/DOSE/issues/76), so the seed is set explicitly for R and for a
+# serial fgsea worker stream instead, as in the RNA-seq GSEA. Calls near the cutoff can
+# change with another seed.
+GSEA_SEED <- 1
+
+run_gsea <- function(genes) {
+  set.seed(GSEA_SEED)
+  GSEA(genes, TERM2GENE = gene_sets, seed = FALSE,
+       BPPARAM = BiocParallel::SerialParam(RNGseed = GSEA_SEED),
+       pvalueCutoff = MIN_PADJ, nPermSimple = FGSEA_NPERM)
+}
 ```
 
 ```{r load_uniprot_id_mapping}
@@ -194,17 +207,11 @@ mtorc3_nutri_genes <- nutri %>%
   deframe() %>%
   sort(decreasing = TRUE)
 
-set.seed(1)
-mtorc1_nutri_res <- GSEA(mtorc1_nutri_genes, TERM2GENE = gene_sets, seed = TRUE,
-                         pvalueCutoff = MIN_PADJ, nPermSimple = FGSEA_NPERM)
+mtorc1_nutri_res <- run_gsea(mtorc1_nutri_genes)
 
-set.seed(1)
-mtorc2_nutri_res <- GSEA(mtorc2_nutri_genes, TERM2GENE = gene_sets, seed = TRUE,
-                         pvalueCutoff = MIN_PADJ, nPermSimple = FGSEA_NPERM)
+mtorc2_nutri_res <- run_gsea(mtorc2_nutri_genes)
 
-set.seed(1)
-mtorc3_nutri_res <- GSEA(mtorc3_nutri_genes, TERM2GENE = gene_sets, seed = TRUE,
-                         pvalueCutoff = MIN_PADJ, nPermSimple = FGSEA_NPERM)
+mtorc3_nutri_res <- run_gsea(mtorc3_nutri_genes)
 ```
 
 ```{r mtorc1_results}
@@ -265,17 +272,11 @@ mtorc3_starved_genes <- starved %>%
   deframe() %>%
   sort(decreasing = TRUE)
 
-set.seed(1)
-mtorc1_starved_res <- GSEA(mtorc1_starved_genes, TERM2GENE = gene_sets, seed = TRUE,
-                           pvalueCutoff = MIN_PADJ, nPermSimple = FGSEA_NPERM)
+mtorc1_starved_res <- run_gsea(mtorc1_starved_genes)
 
-set.seed(1)
-mtorc2_starved_res <- GSEA(mtorc2_starved_genes, TERM2GENE = gene_sets, seed = TRUE,
-                           pvalueCutoff = MIN_PADJ, nPermSimple = FGSEA_NPERM)
+mtorc2_starved_res <- run_gsea(mtorc2_starved_genes)
 
-set.seed(1)
-mtorc3_starved_res <- GSEA(mtorc3_starved_genes, TERM2GENE = gene_sets, seed = TRUE,
-                           pvalueCutoff = MIN_PADJ, nPermSimple = FGSEA_NPERM)
+mtorc3_starved_res <- run_gsea(mtorc3_starved_genes)
 ```
 
 ```{r mtorc1_starved_results}

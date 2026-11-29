@@ -113,6 +113,11 @@ relative to the version shared with co-authors in April 2023.
   3.24.0. Older DE exports must be regenerated to supply `stat`; the summary report selects
   its established effect columns to keep the new ranking field out of its tables and workbook.
 
+- **Phospho GSEA:** the six Hallmark runs use an explicit seed (`GSEA_SEED`, 1) for R and a
+  serial fgsea worker stream, with `seed = FALSE`, as in the RNA-seq GSEA. Previously each run
+  used `set.seed(1)` and `seed = TRUE`, which the pinned DOSE wrapper resets. Permutations,
+  cutoff, Hallmark file and site-to-gene collapse are unchanged.
+
 - **DESeq2:** the `condition_*` contrasts fit `~ condition` and require at least 10 counted
   fragments in at least four libraries before fitting. The four libraries per condition are
   technical replicates from one batch. The DESeq2 defaults for Cook's distance still apply.
@@ -137,6 +142,12 @@ relative to the version shared with co-authors in April 2023.
   collapse methods. Seven of the 14 entries shown in v18 never reached adjusted P < 0.15
   across the four tested variants. A SIGNOR lookup covered 103 of 2,558 localized quantified
   sites in nutrient-fed cells and 81 of 3,168 in starved cells.
+- **Phospho GSEA seed control:** no call changes in any of the six contrasts. Nutrient-fed RPTOR
+  MTORC1 signaling stays negatively enriched (NES -2.09, adjusted P 0.014; previously -2.10, 0.016)
+  and is the only call below 0.05. The seven other nutrient-fed RPTOR calls at 0.15 have adjusted
+  P 0.149 (previously 0.139), so they sit at the threshold. With seed 2, starved RICTOR UV response
+  down also passes 0.15. Reordering tied ranks six ways left the MTORC1 call in place (adjusted P
+  0.009-0.014).
 
 - **GSEA ranking comparison:** Wald supports 37 of 44 assessed draft claims versus 36
   with shrunken fold changes in all three tested seeds, gaining starved MEAK7 mitotic-spindle

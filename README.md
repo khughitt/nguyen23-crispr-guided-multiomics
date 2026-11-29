@@ -85,6 +85,8 @@ Hallmark GSEA uses `functional_enrichment.random_seed` and a serial fgsea backen
 DOSE 3.24.0 resets the caller's seed with `seed=TRUE` ([upstream issue 76](https://github.com/YuLab-SMU/DOSE/issues/76));
 the script therefore supplies the seed explicitly and uses `seed=FALSE`. Borderline adjusted
 P-values can still cross a threshold with another seed.
+The phospho report does the same for its six Hallmark GSEA runs, with `GSEA_SEED` set at the
+top of `phospho/phosphoproteomics.Rmd`.
 
 Older DE tables lack `stat`. Regenerate them with `just downstream --forcerun deseq2` before
 using the new enrichment script; this also reruns dependent enrichment outputs. To preserve
