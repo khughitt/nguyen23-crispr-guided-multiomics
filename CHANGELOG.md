@@ -58,6 +58,9 @@ relative to the version shared with co-authors in April 2023.
 
 ### Added
 
+- **RNA-seq sample labels.** Checked all 32 libraries against clone and nutrient expression profiles
+  and refit the 11 condition contrasts after omitting each of 12 libraries in turn.
+
 - **RNA-seq GSEA sensitivity:** compared Wald-statistic and shrunken-fold-change rankings
   on the adopted filtered condition model, with three paired random seeds and a production
   seed control; this comparison informed the Wald ranking adopted below.
@@ -128,6 +131,11 @@ relative to the version shared with co-authors in April 2023.
   the Java-based `xlsx` package, with the same sheets and columns.
 
 ### Effect on results
+
+- The nutrient-response score agreed with the recorded treatment for all 32 libraries. The fed
+  MEAK7 replicate 3 had a starved-like whole-expression profile. Omitting it increased the
+  starved-versus-fed MEAK7 count from 2,273 to 3,175 genes at adjusted P < 0.01 and absolute
+  ashr-shrunken log2 fold change ≥ 1. The primary analysis uses all 32 libraries.
 
 - **GSEA ranking comparison:** Wald supports 37 of 44 assessed draft claims versus 36
   with shrunken fold changes in all three tested seeds, gaining starved MEAK7 mitotic-spindle
