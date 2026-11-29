@@ -13,6 +13,14 @@ relative to the version shared with co-authors in April 2023.
   and MST1/STK4, and require complete, specific mentions for the flagged RRAD, HHIP and INS concepts.
   Include spelling and punctuation variants of Hippo signaling, mTORC1 and mTORC2, and mTOR
   mentions fused to a residue label. Search the available field when a title or abstract is missing.
+- **PubMed co-occurrence:** in Hippo-matching articles, credit rows containing only recognized
+  TAZ or MST1 symbol variants to WWTR1 or STK4, respectively. This includes such articles in the
+  mTOR and combined queries. Corpus-wide counts keep their specific-mention filters.
+  **Effect on results** — Hippo WWTR1/STK4 counts rise from 195/129 to 990/604 in 2022 and
+  from 465/126 to 1,872/805 in 2026. The updated counts feed the volcano colours and
+  summed-count enrichment. In 2026, Hippo enrichment for the starved ΔRPTOR transcriptome
+  moves from nominal p = 0.065 to 0.032 (BH-adjusted p = 0.072). The set of BH-significant
+  2026 Hippo contrasts at 0.05 stays the same.
 - **PubMed scoring:** add one to the observed and expected query counts in the association score
   to shrink sparse ratios toward 1. The exported article counts and expected counts are unadjusted.
 - **Literature summaries:** use a unique knitr label for each chunk so both reports render.
