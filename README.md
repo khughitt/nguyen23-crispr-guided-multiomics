@@ -63,6 +63,12 @@ The Snakemake recipes pass extra arguments to Snakemake (`just data-prep -n` for
 paper (`data/pubmed/`), not the output of step 4; copy `pubmed/output/*_article_gene_stats.csv`
 there to use a new run.
 
+`just pubtator3` builds the human gene × article table for the refreshed literature analysis from
+the PubTator3 2026-03-17 snapshot. It checks the raw files against their sha256 manifests and
+records its filter rules and the rows each removed in `filter_summary.json`; see
+`pubmed/pubtator3/filter_genes.py` and its pinned config `pubmed/pubtator3/2026-03-17.toml`. The
+notebook does not read this table yet.
+
 Use `just summary-pubmed mtor` or `just summary-pubmed hippo` to render one literature PDF.
 
 ### Updating an environment

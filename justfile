@@ -69,6 +69,10 @@ phospho:
 pubmed:
     cd pubmed && JUPYTER_PATH="{{envs}}/pubmed/share/jupyter" {{run}} "{{envs}}/pubmed" "{{envs}}/pubmed/bin/python" -m nbconvert --to notebook --execute --ExecutePreprocessor.kernel_name=python3 --output-dir output pubmed-hippo-mtor-co-occurrence.ipynb
 
+# human gene x article table from the PubTator3 2026-03-17 snapshot (pubmed/pubtator3/)
+pubtator3:
+    cd pubmed/pubtator3 && {{run}} "{{envs}}/pubmed" "{{envs}}/pubmed/bin/python" filter_genes.py 2026-03-17.toml
+
 # 5. summary reports (summary.pdf, summary-pubmed-{mtor,hippo}.pdf)
 summary: _summary
 

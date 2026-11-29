@@ -46,6 +46,12 @@ relative to the version shared with co-authors in April 2023.
 - A top-level `justfile` that runs the analyses in pipeline order (`just setup`, then one recipe per
   analysis, or `just all`), and `summary/render.R`, which renders the three summary PDFs.
 
+- `pubmed/pubtator3/`: builds a human gene × article table from the PubTator3 2026-03-17
+  snapshot (`just pubtator3`). It verifies the raw files against their download manifests and
+  keeps text-mined, single-gene, human (taxon 9606) annotations, one per article and gene, without
+  gene-list articles (more than 500 human genes). Gene symbols come from the snapshot's NCBI
+  `gene_info`. Not yet used by the notebook.
+
 ### Changed
 
 - **Analysis environments:** `just setup` installs one explicit Linux x86-64 Conda lock per
