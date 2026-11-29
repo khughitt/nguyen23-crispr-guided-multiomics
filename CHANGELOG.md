@@ -138,7 +138,10 @@ relative to the version shared with co-authors in April 2023.
 - The nutrient-response score agreed with the recorded treatment for all 32 libraries. The fed
   MEAK7 replicate 3 had a starved-like whole-expression profile. Omitting it increased the
   starved-versus-fed MEAK7 count from 2,273 to 3,175 genes at adjusted P < 0.01 and absolute
-  ashr-shrunken log2 fold change ≥ 1. The primary analysis uses all 32 libraries.
+  ashr-shrunken log2 fold change ≥ 1. The primary analysis retains all 32 submitted labels.
+  Five libraries carry expression caveats. Whole-expression profiles favored the opposite
+  treatment for `m7_d5_nutri_3`, `Ric_d5_starved_3` and, more weakly, `v_d4_nutri_4`.
+  The profiles of `Rap_d1_starved_2` and `v_d4_nutri_1` matched every group weakly.
 
 - **Phosphoproteome Fig. S6 sensitivity:** nutrient-fed RPTOR MTORC1 signaling was the only
   Hallmark call with adjusted P < 0.05 in all 20 seeds under each of three site-to-gene
