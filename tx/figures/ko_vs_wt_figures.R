@@ -168,6 +168,14 @@ plot_heatmap <- function(res, expr, mdata, ko, nutrient) {
     pivot_longer(-c(gene, direction), names_to = "sample", values_to = "z") %>%
     left_join(samples %>% select(sample, group, batch), by = "sample")
 
+  # only the DE genes of interest are labelled, to the right of the knockout columns; the hundreds
+  # to thousands of other rows cannot be
+  row_labels <- degs %>%
+    filter(symbol %in% cfg$highlight_genes) %>%
+    transmute(gene = factor(ensgene, levels = levels(df$gene)), direction, label,
+              group = factor(KNOCKOUTS[[ko]], levels = levels(samples$group)))
+  ncols <- n_distinct(samples$batch)
+
   ggplot(df, aes(x = batch, y = gene, fill = z)) +
     geom_raster() +
     facet_grid(direction ~ group, scales = "free", space = "free", switch = "y",
@@ -175,13 +183,20 @@ plot_heatmap <- function(res, expr, mdata, ko, nutrient) {
     scale_fill_gradient2(low = COLORS[["Down"]], mid = "#f0efec", high = COLORS[["Up"]], midpoint = 0,
                          limits = c(-2, 2), oob = scales::squish, name = "Row\nz-score") +
     scale_x_discrete(position = "top", expand = c(0, 0)) +
+    geom_text_repel(data = row_labels, aes(x = ncols + 0.5, y = gene, label = label), inherit.aes = FALSE,
+                    size = 2.1, fontface = "bold", colour = INK, hjust = 0, direction = "y",
+                    xlim = c(ncols + 1.1, ncols + 3), min.segment.length = 0, segment.size = 0.25,
+                    segment.colour = INK_MUTED, box.padding = 0.1, seed = 1) +
     scale_y_discrete(expand = c(0, 0)) +
+    coord_cartesian(clip = "off") +
     labs(x = NULL, y = NULL) +
     theme_fig() +
     theme(axis.text.y = element_blank(), axis.ticks.y = element_blank(), axis.line = element_blank(),
           axis.ticks.x = element_blank(), strip.placement = "outside",
           strip.text.y.left = element_text(angle = 90), panel.spacing = unit(1.5, "pt"),
-          legend.key.width = unit(6, "pt"), legend.key.height = unit(14, "pt"))
+          legend.key.width = unit(6, "pt"), legend.key.height = unit(14, "pt"),
+          # room for the gene labels to the right of the knockout columns
+          legend.box.spacing = unit(46, "pt"))
 }
 
 #
@@ -207,14 +222,20 @@ plot_volcano <- function(res, ko) {
                      Down = sprintf("Down-regulated (%s)", scales::comma(n[["Down"]])),
                      NS = "Not significant")
 
-  # fold changes beyond the x-axis limit are drawn at the limit as triangles
+  # fold changes and -log10 adjusted P values beyond the axis limits are drawn at the limits as
+  # triangles, so that a few extreme genes do not compress the rest of the plot
   xcap <- cfg$volcano_max_abs_log2fc
-  cap_x <- function(df) mutate(df, x = pmax(pmin(log2FoldChange, xcap), -xcap), capped = abs(log2FoldChange) > xcap)
-  res <- cap_x(res)
-  highlight <- cap_x(highlight)
-  labels <- cap_x(labels)
+  ycap <- cfg$volcano_max_log10padj
+  if (!is.numeric(ycap)) stop("config: volcano_max_log10padj must be a number")
+  cap <- function(df) {
+    mutate(df, x = pmax(pmin(log2FoldChange, xcap), -xcap), y = pmin(log10padj, ycap),
+           capped = abs(log2FoldChange) > xcap | log10padj > ycap)
+  }
+  res <- cap(res)
+  highlight <- cap(highlight)
+  labels <- cap(labels)
 
-  ggplot(res, aes(x = x, y = log10padj, colour = status)) +
+  ggplot(res, aes(x = x, y = y, colour = status)) +
     geom_vline(xintercept = c(-1, 1) * cfg$min_abs_log2fc, linewidth = 0.25, linetype = "dashed", colour = "#9a9993") +
     geom_hline(yintercept = -log10(cfg$max_padj), linewidth = 0.25, linetype = "dashed", colour = "#9a9993") +
     geom_point(data = filter(res, status == "NS", !capped), size = 0.4, alpha = 0.5, stroke = 0) +
@@ -237,7 +258,9 @@ plot_volcano <- function(res, ko) {
     labs(x = bquote(log[2] ~ "fold change (" * .(KNOCKOUTS[[ko]]) * " / WT)"),
          y = expression(-log[10] ~ "adjusted" ~ italic(P))) +
     theme_fig() +
-    theme(legend.position = "bottom", legend.margin = margin(0, 0, 0, 0))
+    theme(legend.position = "bottom", legend.margin = margin(0, 0, 0, 0), legend.text = element_text(size = 6.5),
+          legend.key.width = unit(6, "pt"),
+          legend.key.spacing.x = unit(6, "pt"))
 }
 
 #
@@ -339,7 +362,7 @@ for (ko in names(KNOCKOUTS)) {
     fig <- top_row / free(plot_enrichment(enr, ko)) +
       plot_layout(heights = c(1, 1.3)) +
       plot_annotation(tag_levels = "A",
-                      title = sprintf("%s vs. WT (%s)", KNOCKOUTS[[ko]], NUTRIENTS[[nutrient]]),
+                      title = sprintf("%s vs. WT (vector control), %s", KNOCKOUTS[[ko]], NUTRIENTS[[nutrient]]),
                       theme = theme(plot.title = element_text(face = "bold", size = 10))) &
       theme(plot.tag = element_text(face = "bold", size = 11))
 

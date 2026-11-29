@@ -144,6 +144,12 @@ relative to the version shared with co-authors in April 2023.
 
 ### Changed
 
+- **Knockout vs. WT figures (`tx/figures`):** the heatmap labels the DE genes of interest beside
+  their rows; the volcano y-axis is capped at -log10 adjusted P = 100 (`volcano_max_log10padj`),
+  with points beyond it drawn at the limit as triangles; titles read "WT (vector control)". The
+  README and example config state the existing Reactome gene set size limits (10–500 tested genes).
+  Effect on results: figure layout only; the DE gene and Reactome workbooks are unchanged.
+
 - **Sample QC:** the raw-count PCA, UMAP and Pearson heatmap use log2-CPM (prior count 1) of the
   genes `edgeR::filterByExpr` keeps (grouped by knockout and nutrient) instead of unnormalised
   counts, so they no longer track library size and the most highly expressed genes. The Spearman
