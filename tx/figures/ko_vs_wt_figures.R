@@ -50,8 +50,7 @@ theme_fig <- function() {
 }
 
 #
-# expression data used for the heatmaps: variance-stabilised counts with the batch effect removed,
-# mirroring the "~ batch + condition" design used for the DESeq2 contrasts
+# Heatmap display uses variance-stabilised counts adjusted for the replicate index.
 #
 load_expression <- function(rnaseq_dir) {
   counts <- read_tsv(file.path(rnaseq_dir, "expr/raw/data.tsv"), show_col_types = FALSE) %>%

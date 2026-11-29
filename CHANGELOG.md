@@ -87,6 +87,9 @@ relative to the version shared with co-authors in April 2023.
 
 ### Changed
 
+- **DESeq2:** the `condition_*` contrasts fit `~ condition` and require at least 10 counted
+  fragments in at least four libraries before fitting. The four libraries per condition are
+  technical replicates from one batch. The DESeq2 defaults for Cook's distance still apply.
 - **Analysis environments:** `just setup` installs one explicit Linux x86-64 Conda lock per
   stage, and each analysis recipe runs in its own environment. The PDF reports use Tectonic.
 - **External references:** the phospho report now uses the same UniProt ID mapping as the summary
@@ -102,6 +105,13 @@ relative to the version shared with co-authors in April 2023.
   the Java-based `xlsx` package, with the same sheets and columns.
 
 ### Effect on results
+
+The `condition_*` DESeq2 rerun retains 18,920 of 42,315 nonzero genes and excludes the
+single-library outlier ENSG00000286322. Across 11 contrasts, gene lists at adjusted P < 0.01
+have Jaccard overlap 0.87–0.94 with the previous results. All 60 highlight-gene calls (10 genes
+across six knockout-vs-vector contrasts, adjusted P < 0.01 and |shrunken log2 fold change| ≥ 1)
+match. Of 44 draft Hallmark GSEA claims, 36 meet adjusted P < 0.05, up from 33, with no losses
+at that cut-off.
 
 On the pinned 2022 PubMed/PubTator inputs, the revised query finds 2,082 Hippo articles
 (previously 1,911) and 22,954 mTOR articles (previously 21,600), with 44 articles matching both

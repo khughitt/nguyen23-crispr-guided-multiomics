@@ -84,9 +84,12 @@ contrasts1 <- c(contrasts1, "nutrient_nutri_vs_starved")
 write_tsv(res, file.path(out_dir, "nutrient_nutri_vs_starved.tsv"))
 
 # 2) effect of knockout/nutrient status (single factor / combined model)
-dds2 <- DESeqDataSetFromMatrix(countData = raw_counts,
+# Require at least 10 counted fragments in at least four libraries.
+condition_genes <- rowSums(raw_counts >= 10) >= 4L
+# The replicate index does not represent a batch in these libraries.
+dds2 <- DESeqDataSetFromMatrix(countData = raw_counts[condition_genes, , drop = FALSE],
                                colData = sample_mdata,
-                               design = ~ batch + condition)
+                               design = ~ condition)
 dds2 <- DESeq(dds2)
 
 # contrasts of interest (combined conditions)
@@ -117,7 +120,7 @@ for (contrast in contrasts2) {
     as.data.frame() %>%
     rownames_to_column("ensgene")
 
-  res2 <- cbind(ensgene = res2[, 1], symbol = gene_symbols, res2[, 2:ncol(res2)])
+  res2 <- cbind(ensgene = res2[, 1], symbol = gene_symbols[condition_genes], res2[, 2:ncol(res2)])
 
   num_sig05 <- c(num_sig05, sum(res2$padj < 0.05, na.rm = TRUE))
   num_sig01 <- c(num_sig01, sum(res2$padj < 0.01, na.rm = TRUE))
