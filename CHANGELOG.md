@@ -69,6 +69,14 @@ relative to the version shared with co-authors in April 2023.
 
 ### Added
 
+- **ERCC spike-in QA (`tx/data-prep`):** the RNA-seq libraries contain ERCC RNA spike-in
+  controls, which the GRCh38 index lacks, so HISAT2 counted them as unaligned. That explains the
+  lower alignment of starved RICTOR, starved RPTOR replicate 2 and fed MEAK7 replicate 4. A new
+  step aligns the trimmed reads to the 92 ERCC sequences (config `ercc_fasta`). It adds each
+  library's spike-in share and its GRCh38 alignment rate excluding spike-ins to the MultiQC
+  report (`ercc/ercc_mqc.tsv`). Effect on results: QA only; GRCh38 alignments, counts, DE and
+  GSEA are unchanged.
+
 - **RNA-seq sample PCA (fig. S8A/B):** `tx/figures/sample_pca.R` plots one PCA per nutrient condition
   (16 libraries each) from the corrected counts. It uses the DE count filter, DESeq2 `vst(blind = TRUE)`
   and an unscaled PCA, with no replicate-index adjustment. The v18 panels have no recorded source;

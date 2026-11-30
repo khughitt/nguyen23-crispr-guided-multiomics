@@ -7,3 +7,7 @@ output_dir: '/path/to/output'
 # location of HISAT2 reference genome (index prefix, excluding the ".1.ht2", portion.)
 # source: http://refgenomes.databio.org/v3/assets/splash/2230c535660fb4774114bfa966a62f823fdb6d21acf138d4/hisat2_index?tag=default 
 hisat2_index: "/data/ref/hisat2/grch38/refgenie/f54c7f1ca70d5975d8089e636f3ac9a1/2230c535660fb4774114bfa966a62f823fdb6d21acf138d4"
+
+# ERCC RNA spike-in sequences (92 transcripts), used to measure each library's spike-in share
+# source: https://assets.thermofisher.com/TFS-Assets/LSG/manuals/ERCC92.zip (ERCC92.fa, md5 339e0225f3294bf2bf89ac33d71a73c2)
+ercc_fasta: "/data/ref/ercc/ERCC92/ERCC92.fa"

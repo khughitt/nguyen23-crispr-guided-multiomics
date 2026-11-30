@@ -30,7 +30,8 @@ rule multiqc:
             per_sample(os.path.join(out_dir, 'fastqc', 'trimmed', '{cell}_{nutrient}_{replicate}_R1_all_trimmed_fastqc.zip')),
             per_sample(os.path.join(out_dir, 'fastqc', 'trimmed', '{cell}_{nutrient}_{replicate}_R2_all_trimmed_fastqc.zip')),
             per_sample(os.path.join(out_dir, 'cutadapt', 'reports', '{cell}_{nutrient}_{replicate}.txt')),
-            per_sample(os.path.join(out_dir, 'hisat2', 'summary', '{cell}_{nutrient}_{replicate}.txt'))
+            per_sample(os.path.join(out_dir, 'hisat2', 'summary', '{cell}_{nutrient}_{replicate}.txt')),
+            os.path.join(out_dir, 'ercc', 'ercc_mqc.tsv')
         ]
     output:
         os.path.join(out_dir, 'multiqc', 'multiqc_report.html')
@@ -42,6 +43,56 @@ rule multiqc:
             --outdir $(dirname {output}) \
             --filename $(basename {output}) \
             {input.reports}
+        """
+
+rule ercc_report:
+    input:
+        ercc=per_sample(os.path.join(out_dir, 'ercc', 'summary', '{cell}_{nutrient}_{replicate}.txt')),
+        counts=per_sample(os.path.join(out_dir, 'ercc', 'counts', '{cell}_{nutrient}_{replicate}.tsv')),
+        human=per_sample(os.path.join(out_dir, 'hisat2', 'summary', '{cell}_{nutrient}_{replicate}.txt'))
+    output:
+        os.path.join(out_dir, 'ercc', 'ercc_mqc.tsv')
+    script:
+        "scripts/ercc_report.py"
+
+# ERCC spike-in reads are not in the GRCh38 index, so HISAT2 reports them as unaligned. Align the
+# trimmed reads to the 92 ERCC sequences separately to measure each library's spike-in share; the
+# GRCh38 alignments and the counts derived from them are unchanged.
+rule ercc:
+    input:
+        r1=os.path.join(out_dir, "cutadapt", "{cell}_{nutrient}_{replicate}_R1_all_trimmed.fastq.gz"),
+        r2=os.path.join(out_dir, "cutadapt", "{cell}_{nutrient}_{replicate}_R2_all_trimmed.fastq.gz"),
+        index=os.path.join(out_dir, 'ercc', 'index', 'ercc92.1.ht2')
+    output:
+        summary=os.path.join(out_dir, 'ercc', 'summary', "{cell}_{nutrient}_{replicate}.txt"),
+        counts=os.path.join(out_dir, 'ercc', 'counts', "{cell}_{nutrient}_{replicate}.tsv")
+    shell:
+        """
+        index="{input.index}"
+
+        # count concordant primary pairs per ERCC transcript (first mate only)
+        hisat2 \
+           -x ${{index%.1.ht2}} \
+           -1 {input.r1} \
+           -2 {input.r2} \
+           -p 4 \
+           --no-spliced-alignment \
+           --no-unal \
+           --new-summary \
+           --summary-file {output.summary} \
+        | samtools view -F 2308 -f 66 - \
+        | cut -f3 | sort | uniq -c | awk -v OFS='\\t' '{{print $2, $1}}' > {output.counts}
+        """
+
+rule ercc_index:
+    input:
+        config['ercc_fasta']
+    output:
+        os.path.join(out_dir, 'ercc', 'index', 'ercc92.1.ht2')
+    shell:
+        """
+        out="{output}"
+        hisat2-build -q {input} ${{out%.1.ht2}}
         """
 
 rule hisat2:
