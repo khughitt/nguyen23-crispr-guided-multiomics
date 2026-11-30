@@ -167,7 +167,8 @@ plot_heatmap <- function(res, expr, mdata, ko, nutrient) {
     left_join(samples %>% select(sample, group, batch), by = "sample")
 
   # only the DE genes of interest are labelled, to the right of the knockout columns; the hundreds
-  # to thousands of other rows cannot be
+  # to thousands of other rows cannot be. max.overlaps = Inf: at the default (10), ggrepel silently
+  # dropped the CDCP1 label from a crowded cluster (ΔRPTOR, nutrient-fed)
   row_labels <- degs %>%
     filter(symbol %in% cfg$highlight_genes) %>%
     transmute(gene = factor(ensgene, levels = levels(df$gene)), direction, label,
@@ -184,7 +185,7 @@ plot_heatmap <- function(res, expr, mdata, ko, nutrient) {
     geom_text_repel(data = row_labels, aes(x = ncols + 0.5, y = gene, label = label), inherit.aes = FALSE,
                     size = 2.1, fontface = "bold", colour = INK, hjust = 0, direction = "y",
                     xlim = c(ncols + 1.1, ncols + 3), min.segment.length = 0, segment.size = 0.25,
-                    segment.colour = INK_MUTED, box.padding = 0.1, seed = 1) +
+                    segment.colour = INK_MUTED, box.padding = 0.1, max.overlaps = Inf, seed = 1) +
     scale_y_discrete(expand = c(0, 0)) +
     coord_cartesian(clip = "off") +
     labs(x = NULL, y = NULL) +

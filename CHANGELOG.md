@@ -7,6 +7,9 @@ relative to the version shared with co-authors in April 2023.
 
 ### Fixed
 
+- **Knockout vs. WT heatmaps (`tx/figures`):** ggrepel's default overlap limit silently dropped
+  a highlight-gene label from crowded label clusters (CDCP1 in nutrient-fed ΔRPTOR); every DE
+  gene of interest is now labelled. Effect on results: figure labels only.
 - **Summary PDFs:** shorten the preview tables, round displayed values, and wrap long phosphosite
   annotations so the columns fit the page.
 - **PubMed co-occurrence:** count distinct PMIDs per gene symbol, disambiguate TAFAZZIN/WWTR1
